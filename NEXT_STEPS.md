@@ -79,6 +79,8 @@ The training set has about 500 proteins in 160 homology clusters, dominated by R
 - Structure: PDB protein-RNA complexes for Track C, AlphaFold and RoseTTAFoldNA models.
 - Affinity: ProNAB, PRA310, RNAcompete intensities, RBNS R-values.
 
+Check of the suggested sources (POP-seq, NPBIP, RBPtool, ProRB, OmniBioTE, ProNAB, dbAMEPNI, DMS of DNA- and RNA-binding proteins) with verdicts, extracted tables and open requests: [`docs/SOURCES_AND_IDEAS_CHECK.md`](docs/SOURCES_AND_IDEAS_CHECK.md).
+
 Rule: a new source is first an evaluation-only set split by cluster, and is used for training afterwards.
 
 ## Publication structure

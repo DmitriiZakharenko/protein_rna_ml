@@ -122,3 +122,8 @@ results/encode_map/encode_protein_map.html
 
 # Downloaded ENCODE peak files (not tracked)
 data/external/encode_chip_eclip/
+
+# new checks (2026-12-03)
+data/na_binding_sets/
+data/raw/mavedb/
+results/embedding_similarity/mmseqs_pairs.tsv

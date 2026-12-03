@@ -210,6 +210,57 @@ With these values the runner makes 4 embeddings and 24 head runs. Script 66 argp
 The runner has no `set -e`. A failed embedding shows up as failed head runs, so `results/v3b_layers_embed_L<L>.log` is read first.
 References at layer 33 (probe AUROC, mean +- sd over seeds 42, 0, 1): std 0.531 +- 0.027, xneg 0.559 +- 0.009. The decision rule in EXPERIMENT_LOG.md is a mean above the layer-33 value by more than the seed spread.
 
+### 5.4 Response of V2 and V4 to DMS mutations (scripts 87b, 92, runner `run_new_checks.sh`)
+
+Added 2026-12-03. Script 92 compares the change of the model score under each single substitution of a MaveDB deep mutational scan (script 91) with the measured DMS score and with a BLOSUM62 predictor. The DMS readouts are cell-based, so a correlation does not show binding specificity (header of script 92). Tested here only with a stub scorer, not with a checkpoint (checkpoints are on the VM).
+
+Input tables are in `data/sanitized/new_assays/mavedb/` (git-ignored). Either rebuild them on the VM (network to `api.mavedb.org` is not verified on the VM, the first command shows it) or copy them from the local machine.
+
+```bash
+cd /vol/space/protein_rna_ml && git pull && source /vol/space/venv_emb/bin/activate
+git log --oneline -3                                       # the top commit should contain scripts 87 to 92
+curl -s -m 20 -o /dev/null -w "%{http_code}\n" https://api.mavedb.org/api/v1/score-sets/urn:mavedb:00000010-a-1   # expected: 200
+python scripts/91_fetch_mavedb_nabp_dms.py fetch && python scripts/91_fetch_mavedb_nabp_dms.py build
+ls data/sanitized/new_assays/mavedb/                       # expected: summary.json and 4 tables (Pab1, Gal4, PAX6, SpCas9)
+ls -la models/saved/v2_v3b_seed42/best_model.pt models/saved/v4_v3b_seed42/best_model.pt
+nvidia-smi --query-gpu=memory.used --format=csv,noheader   # a few MiB expected
+python scripts/92_dms_response_check.py selftest           # expected: selftest OK
+python scripts/87_interpret_ranking_scores.py selftest     # expected: selftest OK
+PYTHON=python nohup bash scripts/run_new_checks.sh > results/new_checks_runner.log 2>&1 &
+tail -n 20 results/new_checks_runner.log                   # expected end: done
+```
+
+If the network is not available on the VM, copy the tables from the local machine (dry run first, then without `-n`):
+
+```bash
+rsync -avPn -e "$SSH" "$LOCAL/data/sanitized/new_assays/mavedb/" $HOST:$VMDIR/data/sanitized/new_assays/mavedb/
+rsync -avP  -e "$SSH" "$LOCAL/data/sanitized/new_assays/mavedb/" $HOST:$VMDIR/data/sanitized/new_assays/mavedb/
+```
+
+Paste back: `cat results/dms_response/*.json` (6 files, V2 and V4 for Pab1, Gal4 and PAX6). Interpretation: `spearman_model` is the rank correlation of the mean score change with the DMS score, `perm_p` its permutation p-value, `spearman_blosum` the same for BLOSUM62 alone. A model result below `spearman_blosum` carries no information beyond substitution type. Note on the keys `given_rna` (poly(A) 20-mer) and `random_rna` (20 random RNAs of the same length). The DNA-binding sets (Gal4, PAX6) lie outside the RNA training domain.
+
+Ranking-score views of script 87 with a checkpoint (example, V4 seed 42, protein from a FASTA file):
+
+```bash
+SCORER_KIND=v4 SCORER_CKPT=models/saved/v4_v3b_seed42/best_model.pt python scripts/87_interpret_ranking_scores.py kmerscan \
+  --protein_fasta <protein.fa> --k 5 --scorer scripts/87b_checkpoint_scorer.py:make --out results/kmerscan_<protein>_v4.tsv
+```
+
+### 5.5 Frozen heads with layers 18 and 21 (experiment E1 of `NEXT_STEPS.md`)
+
+```bash
+cd /vol/space/protein_rna_ml && git pull && source /vol/space/venv_emb/bin/activate
+nvidia-smi --query-gpu=memory.used --format=csv,noheader
+PYTHON=python LAYERS="18 21" SEEDS="42 0 1" CONFIGS="bilinear:std bilinear:xneg" nohup bash scripts/run_v3b_layers.sh > results/v3b_layers_18_21_runner.log 2>&1 &
+tail -n 8 results/v3b_layers_18_21_runner.log          # expected end: done
+```
+
+Result table: the snippet of section 6 with `L18` and `L21`. Decision rule: `NEXT_STEPS.md` E1.
+
+### 5.6 Structure similarity against embedding cosine (script 88, not verified)
+
+Foldseek is not installed on the local machine, and its installation on the VM was not checked. Per the Foldseek README the precompiled binaries are tarballs (conda channels were unreachable from the VM, section 7), so the route is a download of the Linux tarball, which needs approval before it is run. AlphaFold DB models are downloaded per UniProt accession listed in `results/encode_map/proteins.tsv`. The file URL pattern of AlphaFold DB (`https://alphafold.ebi.ac.uk/files/AF-<ACC>-F1-model_v4.pdb`) and the Foldseek output format are taken from the documentation and not tested here, the API call `https://alphafold.ebi.ac.uk/api/prediction/<ACC>` returns the current file URL. After the all-against-all table exists, `python scripts/88_embedding_vs_similarity.py compare --sim_tsv <table> --sim_name tmscore` (header of script 88 describes the column names).
+
 ## 5a. ENCODE protein map (script 82)
 
 Embeddings and 5-mer profiles are computed on the VM, statistics and the interactive page locally. The protein table `results/encode_map/proteins.tsv` (1,051 proteins) is in the repository.
