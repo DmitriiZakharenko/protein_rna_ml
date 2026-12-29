@@ -910,6 +910,7 @@ table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:3px 5px
 tr.r{cursor:pointer}tr.r:hover{background:var(--bg)}
 #tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);padding:4px 8px;border-radius:6px;display:none;font-size:13px}
 .m{color:var(--mute);font-size:12.5px}h3{margin:10px 0 4px;font-size:14px}code{background:var(--bg);padding:0 4px;border-radius:4px}
+.tour{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:10px;background:var(--bg)}.tb{display:block;width:100%;text-align:left;margin:3px 0;cursor:pointer}.tb.on{background:#1f6fd1;color:#fff;border-color:#1f6fd1}.tx{margin-top:8px;font-size:13px}
 .only3{display:none}
 @media (max-width:900px){main{grid-template-columns:1fr}aside{height:auto;border-left:0}}
 </style></head><body>
@@ -917,7 +918,7 @@ __BANNER__
 <header><h1>ENCODE proteins in ESM-2 space</h1>
 <label>View <select id="mode"><option value="2d">2D map</option><option value="3d">3D (rotate)</option></select></label>
 <label>Layer <select id="layer"></select></label>
-<label>Colour by <select id="by"><option value="cls">class (TF / RBP / both)</option><option value="grp">domain group (Pfam)</option><option value="kw">UniProt keywords (DNA / RNA-binding)</option><option value="len">length</option><option value="zf">C2H2 zinc-finger motifs</option><option value="rl">RBP-likeness (continuous)</option><option value="gs">fraction G,S,Y,Q,N (continuous)</option><option value="split">v3b split</option><option value="family">v3b family</option></select></label>
+<label>Colour by <select id="by"><option value="cls">class (TF / RBP / both)</option><option value="grp">domain group (Pfam)</option><option value="kw">UniProt keywords (DNA / RNA-binding)</option><option value="len">length</option><option value="zf">C2H2 zinc-finger motifs</option><option value="rl">RBP-likeness (continuous)</option><option value="gs">fraction G,S,Y,Q,N (continuous)</option><option value="split">v3b split</option><option value="family">v3b family</option><option value="tier">proposed TF negatives (tiers)</option></select></label>
 <label>size <input type="range" id="psz" min="0.6" max="3" step="0.1" value="1.3"></label>
 <label>opacity <input type="range" id="pop" min="0.2" max="1" step="0.05" value="0.85"></label>
 <label title="pushes apart points that overlap, the layout stays the same">declutter <input type="range" id="dcl" min="0" max="0.05" step="0.005" value="0.02"></label>
@@ -937,12 +938,12 @@ var cv=$("cv"),ctx=cv.getContext("2d"),tip=$("tip"),ls=$("layer"),side=$("side")
 D.layers.forEach(function(L){var o=document.createElement("option");o.value=L;o.textContent=L;ls.appendChild(o)});
 var yaw=0.6,pitch=0.35,zoom=1,drag=false,lx=0,ly=0,proj=[],dpr=window.devicePixelRatio||1,moved=false,sel=-1,curL=null,N3=null,N2=null,POS2=null,dirty=true;
 var V2={cx:0,cy:0,k:1};
-function val(p,by){if(by=="cls")return p.cls;if(by=="split")return p.split||"none";if(by=="family")return p.family||"unknown";if(by=="grp")return p.grp||"none";if(by=="kw")return p.kw||"none";
+function val(p,by){if(by=="cls")return p.cls;if(by=="tier")return tier(p);if(by=="split")return p.split||"none";if(by=="family")return p.family||"unknown";if(by=="grp")return p.grp||"none";if(by=="kw")return p.kw||"none";
  if(by=="len")return p.len==null?"no annotation":p.len<300?"<300 aa":(p.len<600?"300-599 aa":(p.len<1000?"600-999 aa":">=1000 aa"));if(by=="zf")return p.zf==null?"no annotation":p.zf==0?"0 motifs":(p.zf<5?"1-4 motifs":(p.zf<10?"5-9 motifs":">=10 motifs"));return ""}
 var NUM={rl:"RBP-likeness at layer "+D.rl_layer+" (mean cosine to RBP-only proteins minus mean cosine to TF-only proteins)",gs:"fraction of G, S, Y, Q, N"};
 function numv(p,by){var v=by=="rl"?p.rl:p.gs;return v==null?0:v}
 function numRange(by){var a=1e9,b=-1e9;P.forEach(function(p){var v=numv(p,by);if(v<a)a=v;if(v>b)b=v});return[a,b]}
-function colorOf(p,by,vals,rg){if(by=="cls")return CLS[p.cls].c;if(NUM[by]){var f=(numv(p,by)-rg[0])/((rg[1]-rg[0])||1);return "hsl("+Math.round(220-210*f)+",70%,48%)"}return pal[vals.indexOf(val(p,by))%pal.length]}
+function colorOf(p,by,vals,rg){if(by=="cls")return CLS[p.cls].c;if(NUM[by]){var f=(numv(p,by)-rg[0])/((rg[1]-rg[0])||1);return "hsl("+Math.round(220-210*f)+",70%,48%)"}return catc(by,val(p,by),vals)}
 function med(a){var b=a.slice().sort(function(x,y){return x-y});return b[Math.floor(b.length/2)]}
 function robust(C,dim,lim){var m=[],k;for(k=0;k<dim;k++)m.push(med(C.map(function(c){return c[k]})));
  var ds=C.map(function(c){var s=0;for(var k=0;k<dim;k++)s+=(c[k]-m[k])*(c[k]-m[k]);return Math.sqrt(s)}).sort(function(x,y){return x-y});var r=ds[Math.floor(ds.length*0.95)]||1;
@@ -985,7 +986,7 @@ function draw2(W,H,by,q,psz,pop,fg,glab,blab,show,vals,rg){var S=Math.min(W,H)*0
  var nset={};if(sel>=0){nb().near[sel].slice(0,10).forEach(function(e){nset[e[0]]=e[1]});ctx.lineWidth=1.3;ctx.strokeStyle="#c9a227";nb().near[sel].slice(0,10).forEach(function(e){var a=byI[sel],b=byI[e[0]];ctx.globalAlpha=0.35+0.65*Math.max(0,e[1]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()})}
  var order=proj.slice().sort(function(a,b){return (P[a.i].cls=="both"?2:(P[a.i].cls=="rbp"?1:0))-(P[b.i].cls=="both"?2:(P[b.i].cls=="rbp"?1:0))});
  var zs=Math.min(1.8,0.7+0.3*V2.k);
- order.forEach(function(o){var p=P[o.i];if(!visible(p,show,fg))return;var hit=q&&p.symbol.indexOf(q)>=0,isSel=o.i==sel,isN=nset.hasOwnProperty(o.i),dim=(q&&!hit)||(sel>=0&&!isSel&&!isN);
+ order.forEach(function(o){var p=P[o.i];if(!visible(p,show,fg))return;var hit=isHit(p,q),isSel=o.i==sel,isN=nset.hasOwnProperty(o.i),dim=((q||HL)&&!hit)||(sel>=0&&!isSel&&!isN);
   var base=(p.cls=="both"?6.5:(p.cls=="rbp"?4.6:3.8))*psz*zs,r=(hit||isSel)?base*1.8:(isN?base*1.4:base);ctx.globalAlpha=dim?0.1:pop;
   ctx.fillStyle=colorOf(p,by,vals,rg);shape(o.x,o.y,r,CLS[p.cls].s);ctx.fill();
   if(p.cls=="both"||hit||isSel||isN){ctx.globalAlpha=dim?0.1:1;ctx.lineWidth=isSel?2.4:1.2;ctx.strokeStyle=isSel?"#c9a227":"#111";ctx.stroke()}});
@@ -993,7 +994,7 @@ function draw2(W,H,by,q,psz,pop,fg,glab,blab,show,vals,rg){var S=Math.min(W,H)*0
  if(glab)groupLabels2(sx,sy,show,fg);
  if(sel>=0)putLabel(P[sel].symbol,byI[sel].x,byI[sel].y,"13px system-ui",ink(),true,true);
  Object.keys(nset).forEach(function(k){var o=byI[k];putLabel(P[k].symbol,o.x,o.y,"12px system-ui",ink(),false,false)});
- order.forEach(function(o){var p=P[o.i];if(!visible(p,show,fg))return;var hit=q&&p.symbol.indexOf(q)>=0;if(hit)putLabel(p.symbol,o.x,o.y,"13px system-ui",ink(),true,true);else if(blab&&p.cls=="both"&&sel<0&&!q)putLabel(p.symbol,o.x,o.y,"11px system-ui",ink(),false,false)})}
+ order.forEach(function(o){var p=P[o.i];if(!visible(p,show,fg))return;var hit=isHit(p,q);if(hit)putLabel(p.symbol,o.x,o.y,"13px system-ui",ink(),true,true);else if(blab&&p.cls=="both"&&sel<0&&!q&&!HL)putLabel(p.symbol,o.x,o.y,"11px system-ui",ink(),false,false)})}
 var AX=[{n:"dim 1",c:"#c0392b",a:[1,0,0]},{n:"dim 2",c:"#1e8449",a:[0,1,0]},{n:"dim 3",c:"#2471a3",a:[0,0,1]}];
 function line(a,b,col,w,al){ctx.globalAlpha=al;ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
 function scene3(pr){var col=ink(),e=[-1,1],i,j,k,a,b;
@@ -1010,7 +1011,7 @@ function draw3(W,H,by,q,psz,pop,fg,glab,blab,show,vals,rg){var spr=1,cy=Math.cos
  scene3(pr);N3.forEach(function(c,i){var o=pr(c[0]*spr,c[1]*spr,c[2]*spr);o.i=i;proj.push(o);byI[i]=o});
  var nset={};if(sel>=0){nb().near[sel].slice(0,10).forEach(function(e){nset[e[0]]=e[1]});ctx.lineWidth=1.2;nb().near[sel].slice(0,10).forEach(function(e){var a=byI[sel],b=byI[e[0]];ctx.globalAlpha=0.35+0.65*Math.max(0,e[1]);ctx.strokeStyle="#c9a227";ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()})}
  proj.sort(function(a,b){return a.z-b.z});placed=[];
- proj.forEach(function(o){var p=P[o.i];if(!visible(p,show,fg))return;var hit=q&&p.symbol.indexOf(q)>=0,isSel=o.i==sel,isN=nset.hasOwnProperty(o.i),dim=(q&&!hit)||(sel>=0&&!isSel&&!isN),base=(p.cls=="both"?6.5:(p.cls=="rbp"?4.6:3.8))*psz;
+ proj.forEach(function(o){var p=P[o.i];if(!visible(p,show,fg))return;var hit=isHit(p,q),isSel=o.i==sel,isN=nset.hasOwnProperty(o.i),dim=((q||HL)&&!hit)||(sel>=0&&!isSel&&!isN),base=(p.cls=="both"?6.5:(p.cls=="rbp"?4.6:3.8))*psz;
   var r=((hit||isSel)?10:(isN?7:base))*o.f*Math.min(1.4,zoom+0.3);ctx.globalAlpha=dim?0.1:Math.min(1,pop*(0.7+o.z*0.3));ctx.fillStyle=colorOf(p,by,vals,rg);shape(o.x,o.y,r,CLS[p.cls].s);ctx.fill();
   if(p.cls=="both"||hit||isSel||isN){ctx.globalAlpha=dim?0.1:1;ctx.lineWidth=isSel?2.2:1.2;ctx.strokeStyle=isSel?"#c9a227":"#111";ctx.stroke()}
   if(hit||isSel||isN||(blab&&p.cls=="both"&&!dim&&sel<0)){ctx.globalAlpha=1;putLabel(p.symbol,o.x,o.y,(isSel?"bold ":"")+"12px system-ui",ink(),isSel,hit||isSel)}});
@@ -1027,15 +1028,15 @@ function row(e){var p=P[e[0]];return '<tr class="r" data-i="'+e[0]+'"><td>'+CLS[
 function legend(){var by=$("by").value,cnt={tf:0,rbp:0,both:0};P.forEach(function(p){cnt[p.cls]++});
  var h="<b>Class (shape)</b>"+Object.keys(CLS).map(function(k){var d=CLS[k];return '<div class="k"><span class="sh '+d.s+'" style="background:'+d.c+';'+(k=="both"?"outline:1px solid #000":"")+'"></span>'+d.n+" ("+cnt[k]+")</div>"}).join("");
  if(NUM[by]){var rr=numRange(by);h+="<b>Colour: "+NUM[by]+"</b><div class='m'>blue = low ("+rr[0].toFixed(2)+"), red = high ("+rr[1].toFixed(2)+")</div>"}
- else if(by!="cls"){var vals=[];P.forEach(function(p){var v=val(p,by);if(vals.indexOf(v)<0)vals.push(v)});vals.sort();h+="<b>Colour: "+by+"</b>"+vals.map(function(v){return '<div class="k"><span class="sh c" style="background:'+pal[vals.indexOf(v)%pal.length]+'"></span>'+v+" ("+P.filter(function(p){return val(p,by)==v}).length+")</div>"}).join("")}return h}
-function panel(){var h=legend();
+ else if(by!="cls"){var vals=[];P.forEach(function(p){var v=val(p,by);if(vals.indexOf(v)<0)vals.push(v)});vals.sort();h+="<b>Colour: "+by+"</b>"+vals.map(function(v){return '<div class="k"><span class="sh c" style="background:'+catc(by,v,vals)+'"></span>'+v+" ("+P.filter(function(p){return val(p,by)==v}).length+")</div>"}).join("")}return h}
+function panel(){var h=(HASTOUR?tourHTML():"")+legend();
  if(sel<0){h+='<p class="m">Click a protein to list its nearest and farthest proteins. <b>cos</b>: centred cosine of ESM-2 mean embeddings at the chosen layer. <b>r5</b>: Pearson correlation of the 5-mer enrichment profiles (centred over proteins within the assay). <b>J</b>: Jaccard index of the 50 most enriched 5-mers. r5 and J exist only where both proteins have a ChIP-seq or eCLIP window table.</p><p class="m"><b>Map</b>: 2D view with pan (drag) and zoom (wheel, towards the cursor). Axes are t-SNE dimensions without physical unit, scaled so that all points lie inside the frame [-1, 1]. <b>declutter</b> pushes apart points that overlap and keeps the layout. A group label is drawn only where at least half of the group lies within one compact cluster, at the median of the group.</p>'}
  else{var p=P[sel],b=nb();h+="<h3>"+p.symbol+" <span class='m'>"+CLS[p.cls].n+"</span></h3>";
   if(p.len!=null)h+="<div class='m'><b>"+(p.nm||"")+"</b></div><div class='m'>length "+p.len+" aa | domain group: "+(p.grp||"none")+" | Pfam: "+(p.pf||"none")+"</div><div class='m'>UniProt keywords: "+(p.kw||"none")+" | C2H2 zinc-finger motifs: "+p.zf+" | RGG: "+p.rgg+" | G,S,Y,Q,N: "+(100*p.gs).toFixed(0)+"% | net charge/res: "+p.ch.toFixed(2)+"</div><div class='m'>ENCODE ChIP-seq: "+p.nc+" exp. ("+(p.cc||"none")+") | eCLIP: "+p.ne+" exp. ("+(p.ec||"none")+")</div>";
   var tp=D.top[p.symbol];if(tp)h+="<div class='m'>top 5-mers: "+Object.keys(tp).map(function(a){return a+" <code>"+tp[a].slice(0,5).join(" ")+"</code>"}).join(" ; ")+"</div>";else h+="<div class='m'>no 5-mer profile for this protein</div>";
   h+="<h3>Nearest (layer "+ls.value+")</h3><table><tr><th>protein</th><th>cos</th><th>r5</th><th>J</th><th>data</th></tr>"+b.near[sel].map(row).join("")+"</table>";
   h+="<h3>Farthest</h3><table><tr><th>protein</th><th>cos</th><th>r5</th><th>J</th><th>data</th></tr>"+b.far[sel].map(row).join("")+"</table>"}
- side.innerHTML=h;[].forEach.call(side.querySelectorAll("tr.r"),function(tr){tr.addEventListener("click",function(){sel=+tr.getAttribute("data-i");panel()})})}
+ side.innerHTML=h;[].forEach.call(side.querySelectorAll(".tb"),function(b){b.addEventListener("click",function(){applyStep(+b.getAttribute("data-s"))})});[].forEach.call(side.querySelectorAll("tr.r"),function(tr){tr.addEventListener("click",function(){sel=+tr.getAttribute("data-i");panel()})})}
 function pick(mx,my){var best=null,bd=12;for(var k=proj.length-1;k>=0;k--){var p=P[proj[k].i];if(!$("f"+(p.cls=="rbp"?"rbp":p.cls)).checked)continue;var d=Math.hypot(proj[k].x-mx,proj[k].y-my);if(d<bd){bd=d;best=proj[k]}}return best}
 function loop(){if($("mode").value=="3d"&&$("auto").checked&&!drag)yaw+=0.004;draw();requestAnimationFrame(loop)}
 function setMode(){var m3=$("mode").value=="3d";[].forEach.call(document.querySelectorAll(".only3"),function(e){e.style.display=m3?"inline":"none"});cv.style.cursor="grab"}
@@ -1052,13 +1053,37 @@ cv.addEventListener("wheel",function(e){e.preventDefault();var f=e.deltaY<0?1.15
  else zoom=Math.max(0.4,Math.min(4,zoom*f))},{passive:false});
 function setView(y,p){yaw=y;pitch=p;$("auto").checked=false}
 $("reset").addEventListener("click",function(){yaw=0.6;pitch=0.35;zoom=1;V2.cx=0;V2.cy=0;V2.k=1});
-$("clear").addEventListener("click",function(){sel=-1;panel()});
+$("clear").addEventListener("click",function(){sel=-1;HL=null;curStep=-1;panel()});
 $("vxy").addEventListener("click",function(){setView(0,0)});$("vxz").addEventListener("click",function(){setView(0,1.5707)});$("vyz").addEventListener("click",function(){setView(1.5707,0)});
 $("by").addEventListener("change",panel);$("mode").addEventListener("change",setMode);
 var dt=null;$("dcl").addEventListener("input",function(){clearTimeout(dt);dt=setTimeout(function(){dirty=true},120)});
 $("q").addEventListener("keydown",function(e){if(e.key=="Enter"){var s=this.value.trim().toUpperCase();if(IDX.hasOwnProperty(s)){sel=IDX[s];panel()}}});
 ls.addEventListener("change",function(){dirty=true});
 var fgs=$("fgrp");Object.keys(P.reduce(function(a,p){if(p.grp)a[p.grp]=1;return a},{})).sort().forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=k;fgs.appendChild(o)});
+
+var HASTOUR=P.length>0&&P[0].rl!==undefined,HL=null,curStep=-1;
+var TIERC={"safe TF negative (DNA keyword only, RBP-likeness below median)":"#1f9d55","uncertain: TF among the 25 highest RBP-likeness":"#c0562a","other TF":"#b8bec9","RBP or dual-assay protein":"#2458a6"},TK=Object.keys(TIERC);
+var TFS=P.filter(function(p){return p.cls=="tf"&&p.rl!=null}).sort(function(a,b){return b.rl-a.rl}),RLTOP={},RLMED=0;
+if(HASTOUR&&TFS.length){TFS.slice(0,25).forEach(function(p){RLTOP[p.symbol]=1});RLMED=TFS[Math.floor(TFS.length/2)].rl}
+function tier(p){if(p.cls!="tf")return TK[3];if(RLTOP[p.symbol])return TK[1];if(p.kw=="DNA-binding"&&p.rl<RLMED)return TK[0];return TK[2]}
+function catc(by,v,vals){return by=="tier"?(TIERC[v]||"#999"):pal[vals.indexOf(v)%pal.length]}
+function isHit(p,q){return (q&&p.symbol.indexOf(q)>=0)||(HL&&HL.s[p.symbol])}
+function nl(L){var b=D.layers[0];D.layers.forEach(function(x){if(Math.abs(x-L)<Math.abs(b-L))b=x});return b}
+function hlSet(a){var s={};a.forEach(function(x){if(IDX.hasOwnProperty(x))s[x]=1});return{s:s}}
+function cnt(f){return P.filter(f).length}
+var TOUR=[
+{t:"Composition only (layer 0)",L:0,by:"cls",x:"At layer 0 the embedding encodes amino-acid composition only. TFs and RBPs overlap. The RBP-likeness score separates eCLIP proteins from TF-only proteins with AUROC 0.818, and the nearest neighbour of an RBP is an RBP in 55% of cases (chance 14%)."},
+{t:"Context layers separate TFs from RBPs",L:D.rl_layer,by:"cls",x:"At layer "+D.rl_layer+" the same score reaches AUROC 0.973 [0.948, 0.990] and at the last layer 0.882. The nearest neighbour of an RBP is an RBP in 74% of cases at layer 18. Move the layer selector to compare."},
+{t:"RBP-likeness beats the UniProt keyword",L:D.rl_layer,by:"rl",x:"Colour is the RBP-likeness score (blue low, red high). AUROC 0.973 against 0.853 for the UniProt RNA-binding keyword, 0.647 for the fraction of G,S,Y,Q,N and 0.504 for length. The classes are the ENCODE target lists."},
+{t:"TFs that sit among RBPs",L:D.rl_layer,by:"cls",hl:function(){return["ZGPAT","CEBPZ","PREB","CC2D1A","EED","FUBP1","CDC5L","YBX1","AGO2"]},x:"Labelled: TF-only proteins with the highest RBP-likeness. YBX1, FUBP1, AGO2, CDC5L and CEBPZ have published RNA-binding evidence of at least medium strength. ZGPAT, PREB, CC2D1A and EED have none or weak evidence (search snippets, not verified in primary papers). Such proteins are poor negatives."},
+{t:"Proteins with both assays",L:D.rl_layer,by:"cls",hl:function(){return P.filter(function(p){return p.cls=="both"}).map(function(p){return p.symbol})},x:function(){return cnt(function(p){return p.cls=="both"})+" proteins have ChIP-seq and eCLIP (labelled). 28 of 39 carry the UniProt RNA-binding keyword against 10 of 869 TF-only proteins (Fisher p 5e-36). The embedding does not recognise them among RBPs beyond composition: AUROC 0.726 at best, 0.710 at layer 0, 0.745 for the fraction of G,S,Y,Q,N."}},
+{t:"Domain families at middle layers",L:nl(18),by:"grp",x:"Colour is the Pfam domain group. The nearest neighbour has the same domain family in 80% of proteins at layer 18, 67% at layer 33 and 60% at layer 0 (chance 37%)."},
+{t:"Close in space is not the same binding",L:D.rl_layer,by:"cls",hl:function(){return["ARNT","ZNF282","SOX6","IKZF1","PHB2","TRIM22","YBX1"]},x:"Spearman between embedding cosine and 5-mer profile similarity is at most 0.10, peak overlap of TF-RBP pairs +0.007 to +0.031. The labelled proteins have almost identical 5-mer profiles (r 0.75-0.86) but distant embeddings (cosine -0.31 to -0.10) because their peaks share CACAC and GUGUG repeats. Click one to list r5 with its neighbours."},
+{t:"Proposed negative tiers for TFs",L:D.rl_layer,by:"tier",x:function(){return "Green: safe TF negatives ("+cnt(function(p){return tier(p)==TK[0]})+" proteins, DNA keyword only, no RNA keyword, RBP-likeness below the TF median). Orange: "+cnt(function(p){return tier(p)==TK[1]})+" TFs with the highest RBP-likeness, excluded from training and used to test possible dual binders. Grey: other TFs. Blue: positives. Safe TFs lie far from RBPs, so they are easy negatives. Not yet tested in training."}}
+];
+function tourHTML(){var h='<div class="tour"><b>Discoveries (click a step)</b>';TOUR.forEach(function(s,i){h+='<button class="tb'+(i==curStep?' on':'')+'" data-s="'+i+'">'+(i+1)+'. '+s.t+'</button>'});
+ if(curStep>=0){var s=TOUR[curStep];h+='<div class="tx">'+(typeof s.x=="function"?s.x():s.x)+'</div>'}return h+'</div>'}
+function applyStep(i){var s=TOUR[i];curStep=i;ls.value=String(nl(s.L));dirty=true;$("by").value=s.by;$("mode").value="2d";setMode();["ftf","frbp","fboth"].forEach(function(id){$(id).checked=true});$("fgrp").value="";sel=-1;$("q").value="";HL=s.hl?hlSet(s.hl()):null;V2.cx=0;V2.cy=0;V2.k=1;panel()}
 ls.value=D.layers[D.layers.length-1];setMode();loop();
 </script></body></html>"""
 
