@@ -1,0 +1,62 @@
+{
+ "rnacompete": {
+  "n_experiments": 176,
+  "n_proteins_distinct_sequences": 175,
+  "n_kmers": 16382,
+  "n_cells": 2883232,
+  "n_missing": 0,
+  "z_min": -3.99252519815053,
+  "z_max": 59.9579178099528,
+  "experiments_with_tableS1_match": 176,
+  "sequence_differs_from_tableS1": 3
+ },
+ "rnacompete_eukarya": {
+  "n_experiments": 244,
+  "n_kmers": 16382,
+  "n_distinct_sequences": 219,
+  "n_organisms": 24,
+  "missing_values": 0
+ },
+ "rnacompete_ucrbp": {
+  "n_experiments": 667,
+  "n_reproducible_experiments": 65,
+  "n_reproducible_proteins": 23,
+  "n_proteins": 568,
+  "n_kmers": 16382,
+  "n_distinct_sequences": 591,
+  "missing_values": 0,
+  "zmin": -5.81330907926712,
+  "zmax": 37.3936595051917
+ },
+ "literature": {
+  "n_rows": 134,
+  "by_value_type": {
+   "Kd": 119,
+   "relative Kd (mutated/WT)": 9,
+   "IC50": 6
+  },
+  "by_interaction": {
+   "yes": 121,
+   "no": 12,
+   "uncertain": 1
+  },
+  "n_kd_numeric_point_or_approx": 100,
+  "by_qualifier": {
+   "=": 67,
+   "~": 42,
+   ">": 13,
+   "range": 8,
+   "<": 4
+  },
+  "flags": {
+   "": 108,
+   "corrected from the paper": 10,
+   "not an absolute Kd": 9,
+   "SELEX fold change or relative binding, not a Kd": 7
+  },
+  "n_pubmed": 10,
+  "n_rna_alphabet_not_ok": 0,
+  "n_rna_len_mismatch": 1,
+  "n_rows_without_rna_sequence": 0
+ }
+}
