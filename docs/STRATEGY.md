@@ -120,7 +120,7 @@ V2 CNN (v3a checkpoint) evaluated on literature Excel + expanded TSV from `scrip
 | AUROC = **0.763** | 114 pos / 45 neg; primary qualitative OOD check |
 | AUPRC = 0.915 | Positive rate = 72%. Random baseline = **0.717**. Gain = +0.20 |
 | 88% single-class proteins | Per-protein AUROC mostly undefined on curated set alone |
-| 57% RNAs > 60 nt | Window-max scoring inflates scores for long RNAs |
+| 51% of the RNAs of the expanded set > 60 nt | Window-max scoring inflates scores for long RNAs |
 
 ### Expanded (`external_benchmark_expanded.tsv`, 540 pairs)
 

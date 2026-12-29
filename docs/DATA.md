@@ -94,7 +94,7 @@ that were tested and confirmed to not bind. The model learns to distinguish
 | Type | In vivo (enhanced CLIP-seq) |
 | RBPs | 10 (downloaded: HNRNPC, TARDBP, FUS, RBFOX2, ELAVL1, QKI, HNRNPA1, IGF2BP1, SLBP, RBFOX1) |
 | Rows | ~26,362 (in generalized_v2 combined pool) |
-| Split assignment | TRAIN ONLY — eCLIP positives (IP peaks) are NOT comparable to SELEX positives (enriched synthetic sequences). Mixing in val/test would make metrics incomparable. |
+| Split assignment | TRAIN ONLY in `generalized_v2` and v3a, v3b has 2,996 eCLIP rows in test (`results/split_integrity/v3b.json`). eCLIP positives (IP peaks) are NOT comparable to SELEX positives (enriched synthetic sequences). Mixing in val/test would make metrics incomparable. |
 | Positive rate | ~33% |
 | Negatives source | Flanking regions of same chromosome, same length, GC-matched (±0.05), no overlap with peaks |
 
@@ -127,7 +127,7 @@ Same negative quality as training (SELEX/RBNS pool negs + eCLIP flanking in trai
 
 - 159 pairs, 96 proteins, manually curated from literature
 - 72% positive rate; 88% of proteins single-class (no per-protein AUROC on curated alone)
-- 51-57% of RNAs exceed 60 nt (the count differs between `results/phase2_summary.json`, METHODS and this file, not re-counted), scored by window-max, which raises scores of long RNAs
+- 51% of the RNAs of the expanded external set exceed 60 nt (275 of 540, counted on 2026-12-29). The values 56% and 57% quoted earlier could not be reproduced, scored by window-max, which raises scores of long RNAs
 - V2 (v3a checkpoint): AUROC **0.763**, AUPRC 0.915 (random AUPRC baseline = 0.717)
 - These numbers are not comparable with SELEX or v3a test metrics (different RNA length, labels and negatives)
 

@@ -44,7 +44,7 @@
 
     "rbns": {
       "n_samples": 284642,
-      "n_proteins": 52,
+      "n_proteins": 96,
       "rna_length_nt": 20,
       "pos_neg_ratio": "varies",
       "val": {

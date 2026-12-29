@@ -1,6 +1,6 @@
 # Script map
 
-Map of `scripts/` and `scripts/archive/` as of 2026-11-26. Every script was read and compiled (`python3 -m py_compile`). Status values: core (used by the current results), historical (documented in the log, kept for reproducibility of earlier results) and archived (moved to `scripts/archive/`, see the reason in the row). Scripts that were moved to `scripts/archive/` take the project root from `parents[2]`.
+Map of `scripts/` and `scripts/archive/` as of 2026-12-29. Scripts 01-84 were read and compiled in the review of 2026-11-26. Scripts 85-108 are described from their docstrings and pass a syntax check. Status values: core (used by the current results), historical (documented in the log, kept for reproducibility of earlier results) and archived (moved to `scripts/archive/`, see the reason in the row). Scripts that were moved to `scripts/archive/` take the project root from `parents[2]`.
 
 Paths `../<name>/` refer to the four upstream repositories (see `docs/DATA_SOURCES_AND_DOWNLOADS.md`). Commands are run from the project root. Commands that need the GPU VM are listed in `docs/VM_RUNBOOK.md`.
 
@@ -243,6 +243,32 @@ flowchart LR
 | scripts/87b_checkpoint_scorer.py | scorer | wrapper of a V2 or V4 checkpoint (env SCORER_KIND, SCORER_CKPT) as the scorer function of 87 and 92 | checkpoint, script 51 | none | used by 87, 92 | new, not run on a checkpoint | `SCORER_KIND=v2 SCORER_CKPT=models/saved/v2_v3b_seed42/best_model.pt python scripts/87_interpret_ranking_scores.py kmerscan --protein_fasta p.fa --scorer scripts/87b_checkpoint_scorer.py:make` |
 | scripts/92_dms_response_check.py | mutation response | Spearman between the model score change under single substitutions and MaveDB DMS scores, with permutation null, random-RNA control and BLOSUM62 predictor | tables of 91, scorer | results/dms_response/*.json | after 91, 87b | new, selftest with stub only | `python scripts/92_dms_response_check.py selftest` |
 | scripts/run_new_checks.sh | VM runner | 92 for V2 and V4 seed 42 on the Pab1, Gal4 and PAX6 tables | 91 tables, v3b checkpoints | results/dms_response/ | manual | new | `PYTHON=python nohup bash scripts/run_new_checks.sh > results/new_checks_runner.log 2>&1 &` |
+
+## KDBI-RP audit and affinity packages
+
+The chain, its order and the directory `data/external/kd_audit/` are described in [`docs/KD_AUDIT_STATE.md`](docs/KD_AUDIT_STATE.md). Paths in the table are relative to `data/external/kd_audit/` unless they start with `data/`, `docs/`, `reports/`, `results/`, `share_affinity/`, `rnacompete_analysis/` or `configs/`.
+
+| script | stage | purpose | inputs | outputs | called by / next script | status | run example |
+|---|---|---|---|---|---|---|---|
+| scripts/85_audit_kd_database.py | KDBI-RP audit | row-by-row audit of the KDBI-RP table (Sheet1, 175,797 rows): task list per paper and consistency checks | data/external/Database.xlsx | data/external/kd_audit/sheet1.pkl, verification/tasks.jsonl | before 94 | core | see docs/KD_AUDIT_STATE.md |
+| scripts/86_match_kd_values.py | KDBI-RP audit | match stored Kd values of hand-curated rows against numbers (with units) in the paper full text, classes match, magnitude, none | fulltext/, pdftxt/, sheet1.pkl | match table in kd_audit/ | with 94 | core | python3 scripts/86_match_kd_values.py |
+| scripts/93_prepare_affinity_share.py | affinity share | builds `share_affinity/` (RBPZoo, Eukarya and ucRBP RNAcompete Z-scores, literature Kd table) and `results/share_affinity_summary.json` | rnacompete_analysis/*, data/external/dataset with affinities.xlsx, configs/ucrbp_23_reproducible.txt | share_affinity/*, results/share_affinity_summary.json | manual | core | python3 scripts/93_prepare_affinity_share.py |
+| scripts/94_apply_kd_fixes.py | KDBI-RP audit | applies paper-verified corrections to a copy of the table | sheet1.pkl, verification*/ | Database_corrected.pkl, kd_fixes_log.tsv | 1 of the chain | core | python3 scripts/94_apply_kd_fixes.py |
+| scripts/95_apply_protein_fixes.py | KDBI-RP audit | replaces wrong protein entries by the correct UniProt entry and rebuilds sequences | Database_corrected.pkl, UniProt | protein_fixes_log.tsv | after 94 | core | python3 scripts/95_apply_protein_fixes.py |
+| scripts/96_audit_statistics.py | KDBI-RP audit | statistics of the paper-by-paper check | verification*/, sheet1.pkl | audit_statistics*.tsv | after 108 and 105 | core | python3 scripts/96_audit_statistics.py |
+| scripts/97_manual_check_sample.py | KDBI-RP audit | random sample of corrections and MATCH rows for a manual check | kd_fixes_log.tsv, protein_fixes_log.tsv | manual_check_sample.tsv, .xlsx | manual | core | python3 scripts/97_manual_check_sample.py |
+| scripts/98_build_project_table.py | KDBI-RP audit | project table with Kd in M, pKd, kd_use, tier and flags | Database_corrected.pkl | kd_project_table.tsv.gz and README | before 107 | core | python3 scripts/98_build_project_table.py |
+| scripts/99_collect_pdfs.py | KDBI-RP audit | checklist of unchecked papers (`page`) and matching of downloaded PDFs to PubMed IDs (`ingest`) | inbox_pdf/ | pdf/<PMID>.pdf, inbox_ingest_log.tsv | manual | core | python3 scripts/99_collect_pdfs.py ingest |
+| scripts/100_recheck_agreement.py | KDBI-RP audit | agreement between the first pass and the blind recheck | verification*/ | recheck_agreement.tsv | after 94 | core | python3 scripts/100_recheck_agreement.py |
+| scripts/101_pdf_downloader.py | KDBI-RP audit | automated PDF download, tried once and followed by an IP block, not to be run | none | none | none | do not run (kept as record) |  |
+| scripts/102_pdf_open_page.py | KDBI-RP audit | HTML page with PDF links opened by the person in their own browser | paper tables | pdf_open_*.html | manual | core | python3 scripts/102_pdf_open_page.py <publisher> |
+| scripts/103_update_docs_numbers.py | KDBI-RP audit | rewrites the numeric sections of docs/KD_DATABASE_AUDIT.md and the project table README | current results | two documents | after 107 | core | python3 scripts/103_update_docs_numbers.py |
+| scripts/104_consistency_checks.py | KDBI-RP audit | consistency of sequence columns (RNA characters and length, region against cropped length, mutation applied) | Database_corrected.pkl | consistency_flags.tsv | any time | core | python3 -I scripts/104_consistency_checks.py |
+| scripts/105_rebuild_sequence_columns.py | KDBI-RP audit | mutated sequence, cropped sequence and lengths made consistent with labels, regions and UniProt | Database_corrected.pkl | sequence_rebuild_log.tsv | after 108 | core | python3 -I scripts/105_rebuild_sequence_columns.py |
+| scripts/106_build_report_and_check_pages.py | KDBI-RP audit | draft report, manual check page and list of files still needed | audit tables | reports/KD_AUDIT_REPORT_DRAFT.html, supplements_needed.html, manual_check.html | last of the chain | core | python3 scripts/106_build_report_and_check_pages.py |
+| scripts/107_split_tables.py | KDBI-RP audit | splits the project table into gold, confirmed without Kd, uncertain and high-throughput tables | kd_project_table.tsv.gz | kd_audit/tables/ | after 98 | core | python3 -I scripts/107_split_tables.py |
+| scripts/108_apply_gold_corrections.py | KDBI-RP audit | explicit corrections of the second independent reading | verification_gold/ | gold_fixes_log.tsv, gold_promoted.tsv | after 95, before 105 | core | python3 scripts/108_apply_gold_corrections.py |
+| scripts/log_entry.py | KDBI-RP audit | appends one dated line to docs/KD_AUDIT_LOG.md | text | docs/KD_AUDIT_LOG.md | manual | core | python3 scripts/log_entry.py "text" |
 
 ## src/ modules
 

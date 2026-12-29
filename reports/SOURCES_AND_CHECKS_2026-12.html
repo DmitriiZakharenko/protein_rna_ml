@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protein-RNA binding: requests, methods, results and answers, 2026-12-03</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--panel2:#eef2f9;--ink:#1b2437;--mute:#5d6b85;--line:#d9e0ee;--a:#1f6fd1;--b:#d9731c;--c:#1f9d63;--d:#b4309e;--bad:#c93a3a;--warn:#a87400;--ok:#1a8a56}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,Segoe UI,Helvetica,Arial,sans-serif}
+header{padding:44px 6vw 24px;background:linear-gradient(135deg,#dfeafc,#f5f7fb 65%);border-bottom:1px solid var(--line)}
+h1{margin:0 0 6px;font-size:28px;letter-spacing:-.4px}
+h2{margin:0 0 6px;font-size:22px}
+h3{margin:20px 0 6px;font-size:16px;color:var(--a)}
+.sub{color:var(--mute);max-width:950px}
+nav{position:sticky;top:0;z-index:5;background:#f5f7fbee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px 6vw;display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+nav a{color:var(--mute);text-decoration:none}nav a:hover{color:var(--ink)}
+section{padding:32px 6vw;border-bottom:1px solid var(--line);max-width:1250px;margin:auto}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.card,.chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;box-shadow:0 1px 3px #1b243714}
+.blk{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden;box-shadow:0 1px 3px #1b243714}
+.row{display:grid;grid-template-columns:130px 1fr;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.lab{padding:12px 14px;font-weight:700;font-size:12.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--mute);background:var(--panel2)}
+.row.ans .lab{background:#dcf3e8;color:var(--ok)}
+.row.req .lab{background:#dce9fb;color:var(--a)}
+.row.lim .lab{background:#fdf0cc;color:var(--warn)}
+.cnt{padding:12px 16px}
+.cnt p{margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600}
+tr:hover td{background:#f0f4fb}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.t-ok{background:#dcf3e8;color:var(--ok)}.t-no{background:#fbe0e0;color:var(--bad)}.t-mid{background:#fdf0cc;color:var(--warn)}.t-info{background:#dce9fb;color:var(--a)}
+svg text{fill:var(--mute);font-size:11px}
+.chart h4{margin:2px 6px 8px;font-size:14px}
+.note{color:var(--mute);font-size:12.5px;margin:6px 6px 2px}
+.tip{position:fixed;pointer-events:none;background:#1b2437ee;color:#fff;border-radius:6px;padding:6px 9px;font-size:12px;display:none;z-index:9}
+a{color:var(--a)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{display:inline-block;padding:9px 16px;border-radius:9px;background:var(--a);color:#fff;font-weight:700;text-decoration:none}
+.btn.alt{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+code{background:var(--panel2);padding:1px 6px;border-radius:5px;font-size:12.5px}
+pre{margin:0;white-space:pre-wrap;font-size:12.5px}
+iframe{width:100%;height:620px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.filter button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:4px 12px;margin:0 6px 8px 0;cursor:pointer}.filter button.on{background:var(--a);color:#fff}
+footer{padding:26px 6vw;color:var(--mute);font-size:12.5px}
+@media(max-width:700px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>Protein-RNA binding: requests, methods, results and answers</h1>
+<div class="sub">Status of 2026-12-03, commit <code>9ef0f57</code>. The report follows one order for every item: the request, the method and tools, the result with numbers, the answer, and the limits. Terms and programs are defined in section 2. All numbers come from files in the repository (<code>docs/SOURCES_AND_IDEAS_CHECK.md</code>, <code>docs/ENCODE_MAP.md</code>, <code>results/</code>, <code>data/</code>).</div>
+<div class="btns">
+<a class="btn" href="../results/encode_map/encode_protein_map.html">Interactive 2D/3D ENCODE protein map</a>
+<a class="btn alt" href="encode_protein_map_demo.html">Light demo of the map</a>
+<a class="btn alt" href="esm_layer_similarity.html">ESM-2 layers against RNAcompete</a>
+<a class="btn alt" href="MEETING_UPDATE_2026-11.html">Meeting update 2026-11</a>
+</div>
+</header>
+<nav><a href="#s1">1 Overview</a><a href="#s2">2 Tools and terms</a><a href="#s3">3 Sources</a><a href="#s4">4 Embedding and identity</a><a href="#s5">5 Selective prediction</a><a href="#s6">6 Protein sets</a><a href="#s7">7 Mutation scans</a><a href="#s8">8 ENCODE map</a><a href="#s9">9 Not done</a><a href="#s10">10 Next steps</a></nav>
+
+<section id="s1">
+<h2>1. Overview: request, status, answer</h2>
+<table><thead><tr><th>#</th><th>Request</th><th>Status</th><th>Answer in one line</th></tr></thead><tbody>
+<tr><td>R1</td><td>Check the suggested data sources (POP-seq, NPBIP, RBPtool, ProRB, OmniBioTE, ProNAB, dbAMEPNI, PUF and Pab1 papers)</td><td><span class="tag t-ok">done</span></td><td>No new training data without a manual download. ProNAB and dbAMEPNI are the real new sources. Section 3.</td></tr>
+<tr><td>R2</td><td>Do embedding distances follow sequence similarity, layer by layer</td><td><span class="tag t-ok">done, sequence part</span></td><td>Correlation with identity peaks at layer 7 (0.476) and falls to 0.261 at the last layer. Family information of unrelated proteins peaks at layers 14-23 (AUROC 0.93). Section 4. The structure part is not done.</td></tr>
+<tr><td>R3</td><td>Confidence score for predictions</td><td><span class="tag t-mid">evaluation done, learned head not done</span></td><td>Identity to the nearest training protein does not order prediction quality on v3b. Section 5.</td></tr>
+<tr><td>R4</td><td>Collect RNA-binding, DNA-binding and non-binding protein sets</td><td><span class="tag t-ok">done</span></td><td>1,202 RNA-only, 1,914 DNA-only, 238 both, 9,976 not annotated. Section 6.</td></tr>
+<tr><td>R5</td><td>Find mutation screens of DNA- and RNA-binding protein families</td><td><span class="tag t-ok">done</span></td><td>Four screens extracted, 48,392 variants. Response of the models to them is not yet measured. Section 7.</td></tr>
+<tr><td>R6</td><td>Interpretation of ranking scores (percentile against shuffles, windows, k-mers, variants)</td><td><span class="tag t-mid">script done, no real model run</span></td><td>Script tested on a stub scorer. Runs on the VM with the V2 and V4 checkpoints. Section 7.</td></tr>
+<tr><td>R7</td><td>What the ENCODE 2D/3D protein map showed, and whether TFs near RBPs can be negatives</td><td><span class="tag t-ok">analysed from existing results</span></td><td>Middle layers carry the most class and family information. TFs near RBPs are poor negatives. Section 8.</td></tr>
+<tr><td>R8</td><td>Domain against non-domain mutation displacement, stability against specificity, cross-attention module, learned confidence head, ranking over variants, ESMC and ProtT5, structural similarity</td><td><span class="tag t-no">not done</span></td><td>Each needs a GPU, 3D complexes, a stability predictor or structure files. Section 9.</td></tr>
+</tbody></table>
+</section>
+
+<section id="s2">
+<h2>2. Tools and terms</h2>
+<div class="blk">
+<div class="row"><div class="lab">MMseqs2</div><div class="cnt"><p>A command-line program for searching and clustering protein sequences (Steinegger and Soeding, Nature Biotechnology 2017). It aligns every sequence against every other sequence and reports pairs whose alignment is better than expected by chance. Installed on this machine, release 18-8cc5c. Two uses in this work:</p>
+<p><b>easy-search</b> (script 88): all 1,051 ENCODE proteins against each other, maximum sensitivity (<code>-s 7.5</code>), E-value threshold 1e-3. Output per pair: identity, alignment coverage of both proteins, bit score, E-value.</p>
+<p><b>easy-cluster</b> (script 89): groups proteins into clusters with at least 30% identity over at least 50% of the sequence (<code>--min-seq-id 0.3 -c 0.5</code>).</p></div></div>
+<div class="row"><div class="lab">Hit</div><div class="cnt">A pair of proteins for which MMseqs2 reports an alignment with E-value of at most 0.001. The two proteins are related by sequence, for example paralogs or members of one domain family. Pairs without a hit are treated as unrelated by sequence and receive identity 0.</div></div>
+<div class="row"><div class="lab">Identity</div><div class="cnt">Share of identical residues inside the aligned region. It does not refer to the whole protein, so a short shared domain can give a high value. Coverage gives the aligned share of each protein.</div></div>
+<div class="row"><div class="lab">E-value</div><div class="cnt">Expected number of alignments with an equal or better score in a database of this size by chance. 0.001 is the threshold. Smaller means a more reliable alignment.</div></div>
+<div class="row"><div class="lab">ESM-2 650M</div><div class="cnt">A protein language model (Meta AI). It returns 34 hidden-state outputs per residue, indexed 0 to 33. Index 0 is the input embedding (amino-acid composition only) and index 33 the last layer. The mean over residues gives one vector per protein and layer. Computed on the GPU VM, stored in <code>results/encode_map/esm2_layers.npz</code>.</div></div>
+<div class="row"><div class="lab">Cosine</div><div class="cnt">Similarity of two vectors from -1 to 1. Here it is computed after subtracting the mean vector of all proteins ("centred cosine"), separately for each layer.</div></div>
+<div class="row"><div class="lab">Spearman rho</div><div class="cnt">Rank correlation between two lists of numbers, from -1 to 1. 0 means no monotone relation.</div></div>
+<div class="row"><div class="lab">AUROC</div><div class="cnt">Probability that a randomly chosen positive example receives a higher score than a randomly chosen negative one. 0.5 is chance, 1.0 is perfect separation.</div></div>
+<div class="row"><div class="lab">Permutation null, bootstrap</div><div class="cnt">Permutation null: the statistic is recomputed with shuffled labels many times, which shows the range of values expected without any signal. Bootstrap: proteins are resampled with replacement to give a 95% interval of the statistic.</div></div>
+<div class="row"><div class="lab">v3b, probe</div><div class="cnt">v3b is the protein-cluster split of the project: only 3% of test proteins have 50% identity or more to a training protein, so it measures generalisation to new proteins. The cross-protein-negative probe pairs an RNA with a different protein of the same assay as the negative, so RNA composition carries no information and RNA-only models score 0.500.</div></div>
+<div class="row"><div class="lab">MaveDB</div><div class="cnt">Public repository of deep mutational scans (api.mavedb.org). Each score set has the target sequence and one score per protein variant.</div></div>
+<div class="row"><div class="lab">UniProt</div><div class="cnt">Protein database. Used here for keywords and GO terms: RNA-binding (GO:0003723, KW-0694), DNA-binding (GO:0003677, KW-0238), release 2026_04.</div></div>
+<div class="row"><div class="lab">Foldseek, LoL-align</div><div class="cnt">Programs for structural similarity of proteins. Not installed and not run in this work.</div></div>
+</div>
+</section>
+
+<section id="s3">
+<h2>3. R1: suggested data sources</h2>
+<div class="blk">
+<div class="row req"><div class="lab">Request</div><div class="cnt">Check POP-seq, NPBIP, RBPtool, ProRB, the multi-omic transformer paper (OmniBioTE), ProNAB, dbAMEPNI and the PUF and Pab1 papers, and extract what is usable.</div></div>
+<div class="row"><div class="lab">Method</div><div class="cnt">Each paper and data page was opened and the statement was looked for in the text or in a file. Guessed download URLs were tested. "Not verified" means the statement was not found or the page did not open.</div></div>
+<div class="row"><div class="lab">Result</div><div class="cnt">
+<div class="filter" id="flt"><button class="on" data-f="all">all</button><button data-f="use">usable</button><button data-f="cmp">method to compare</button><button data-f="no">not usable</button><button data-f="man">manual download needed</button></div>
+<table id="srcT"><thead><tr><th>Source</th><th>What was verified</th><th>Verdict</th></tr></thead><tbody>
+<tr data-k="no"><td><b>POP-seq</b>, Sci Rep 2021</td><td>K562, three protocols, 319,657 / 288,129 / 320,310 peaks (GSE142460). Global protein occupancy, no protein identity per peak, ribosomal proteins included.</td><td><span class="tag t-no">not usable as pair labels</span></td></tr>
+<tr data-k="cmp"><td><b>NPBIP</b>, Bioinformatics 2026</td><td>420 RNAcompete and 464 UniPROBE PBM experiments. The "464 DNA-binding protein experiments" are protein-binding microarrays, not ChIP-seq. Pearson per protein 0.414 (RNA) and 0.581 (DNA).</td><td><span class="tag t-info">method to compare with</span></td></tr>
+<tr data-k="cmp no"><td><b>RBPtool</b>, EMNLP 2025</td><td>AUROC 0.824 (CLIP) and 0.931 (RNAcompete) with random 80/20 splits and random cross-complex negatives. No code or data link found.</td><td><span class="tag t-info">method only</span> <span class="tag t-no">no data</span></td></tr>
+<tr data-k="cmp"><td><b>ProRB</b>, NAR 2026</td><td>Cluster splits on PRA201, data PRI30K and PRA310 on Hugging Face (MIT).</td><td><span class="tag t-info">comparison target for script 84</span></td></tr>
+<tr data-k="cmp"><td><b>OmniBioTE</b>, PLOS ONE</td><td>ProNAB regression with protein-grouped folds, PCC 0.41 (XL), 0.10 (DeePNAP), 0.20 (LucaOne). Licences conflict: GitHub CC BY-NC-SA 4.0, Hugging Face MIT.</td><td><span class="tag t-mid">licence to be checked</span></td></tr>
+<tr data-k="man use"><td><b>ProNAB</b>, NAR 2022</td><td>20,219 entries on the home page, 5,323 protein-RNA. No public bulk file, all guessed URLs returned 404. The project holds a 217-row subset.</td><td><span class="tag t-mid">download or request needed</span></td></tr>
+<tr data-k="man use"><td><b>dbAMEPNI</b>, Database 2018</td><td>577 core and 282 extended alanine mutations (859). The site did not answer. The text names 217 complexes, the counts add to 152, not reconciled.</td><td><span class="tag t-mid">file from a browser needed</span></td></tr>
+<tr data-k="use"><td><b>Pab1 RRM DMS 2013</b></td><td>Found in MaveDB (<code>urn:mavedb:00000010-a-1</code>), 40,852 variants, CC0. Not among the PubMed IDs of the KDBI-RP audit.</td><td><span class="tag t-ok">extracted</span></td></tr>
+<tr data-k="man"><td><b>PUF 2016 and 2021</b></td><td>Pumilio mutant sets are in KDBI-RP. Matching the two papers needs <code>Database.xlsx</code>, which is not on this machine.</td><td><span class="tag t-mid">not verified</span></td></tr>
+</tbody></table></div></div>
+<div class="row ans"><div class="lab">Answer</div><div class="cnt">No source provides new training pairs that can be used immediately. The only new quantitative sources are ProNAB (affinities with mutations) and dbAMEPNI (alanine-scan ddG), and both need a manual step. The Pab1 mutation screen came from MaveDB.</div></div>
+<div class="row lim"><div class="lab">Limits</div><div class="cnt">GEO file list of POP-seq, NPBIP repository contents, ProRB affinity table and Zenodo files were not opened. Links and target folders are in section 10.</div></div>
+</div>
+</section>
+
+<section id="s4">
+<h2>4. R2: embedding distance against sequence identity</h2>
+<div class="blk">
+<div class="row req"><div class="lab">Request</div><div class="cnt">Compare similarity of ESM-2 embeddings with similarity of the proteins themselves, across layers (idea: structural similarity against cosine across layers and models).</div></div>
+<div class="row"><div class="lab">Method</div><div class="cnt"><p>1,051 ENCODE proteins, 551,775 pairs. Cosine of the mean ESM-2 650M embeddings at each of 34 layers. Sequence similarity from MMseqs2 easy-search (section 2): 93,496 pairs (17%) have a hit, the other 458,279 pairs have identity 0. Script <code>88_embedding_vs_similarity.py</code>.</p>
+<p>Statistic 1: Spearman rho between cosine and identity, over all pairs and over hit pairs only. Statistic 2: among the pairs without a hit, AUROC of the cosine for telling pairs of the same Pfam family from pairs of different families (262 same-family pairs).</p>
+<table style="margin-top:8px"><thead><tr><th>Example pair</th><th>Identity</th><th>Aligned share</th><th>E-value</th></tr></thead><tbody>
+<tr><td>STAT5A and STAT5B</td><td>93.8%</td><td>98% of both</td><td>0</td></tr>
+<tr><td>AFF1 and AFF4</td><td>39.5%</td><td>99% of both</td><td>8e-154</td></tr>
+<tr><td>AR and ESRRA</td><td>32.8%</td><td>62% of AR, 28% of ESRRA</td><td>9e-37</td></tr>
+<tr><td>ADAR and DGCR8</td><td>29.4%</td><td>15% of ADAR, 23% of DGCR8</td><td>6e-4</td></tr></tbody></table>
+<p class="note">Median identity of the hit pairs is 37.8%. About 19% of hits are below 30% identity, 72% between 30% and 50%, 10% above 50%.</p></div></div>
+<div class="row"><div class="lab">Result</div><div class="cnt"><div class="grid g2">
+<div class="chart"><h4>Spearman rho of cosine with identity</h4><svg id="c1" viewBox="0 0 560 320"></svg><div class="note">Blue: all 551,775 pairs. Green: only the 93,496 hit pairs.</div></div>
+<div class="chart"><h4>Same family against different family, pairs without a hit</h4><svg id="c2" viewBox="0 0 560 320"></svg><div class="note">AUROC of the cosine, 262 same-family pairs.</div></div></div>
+<table style="margin-top:10px"><thead><tr><th>Layer</th><th>rho, all pairs</th><th>rho, hit pairs</th><th>AUROC, no-hit pairs</th></tr></thead><tbody>
+<tr><td>0</td><td>0.197</td><td>0.287</td><td>0.728</td></tr><tr><td>7</td><td><b>0.476</b></td><td>0.268</td><td>0.860</td></tr><tr><td>10</td><td>0.358</td><td>0.375</td><td>0.883</td></tr><tr><td>14</td><td>0.328</td><td>0.307</td><td><b>0.927</b></td></tr><tr><td>22</td><td>0.318</td><td>0.336</td><td>0.927</td></tr><tr><td>33</td><td>0.261</td><td>0.381</td><td>0.760</td></tr></tbody></table>
+<p class="note">Bootstrap 95% intervals of rho over proteins: layer 0 0.157-0.236, layer 10 0.316-0.391, layer 22 0.275-0.369, layer 33 0.219-0.296 (50 resamples).</p></div></div>
+<div class="row ans"><div class="lab">Answer</div><div class="cnt">Embedding similarity follows sequence identity most closely in early layers (rho 0.476 at layer 7) and least at the last layer (0.261). For proteins that alignment cannot connect, the cosine still separates same-family from different-family pairs best in the middle layers (AUROC 0.92-0.93 at layers 11-23, against 0.73 at layer 0 and 0.76 at layer 33). The middle layers therefore hold family information that sequence alignment does not find. Layers 18 and 21 are the frozen-head runs queued on the VM (<code>NEXT_STEPS.md</code>, E1).</div></div>
+<div class="row lim"><div class="lab">Limits</div><div class="cnt">The AUROC rests on 262 same-family pairs from few families. The Pfam family column is the label, its coverage was not checked. Only ESM-2 650M embeddings exist locally, so ESMC and ProtT5 are not compared. The structural similarity part is not done (no Foldseek, no structures), script 88 accepts a Foldseek table through <code>--sim_tsv</code>.</div></div>
+</div>
+</section>
+
+<section id="s5">
+<h2>5. R3: confidence score and selective prediction</h2>
+<div class="blk">
+<div class="row req"><div class="lab">Request</div><div class="cnt">Add a confidence score to the predictions of the model.</div></div>
+<div class="row"><div class="lab">Method</div><div class="cnt">Script <code>90_selective_prediction.py</code>. Test proteins are ordered by a candidate confidence score and the AUROC is recomputed on the most confident share of proteins (coverage). Candidate score: identity to the nearest training protein. Second candidate: agreement of two predictors (<code>nn3_lr</code> against <code>nn3_pwm</code>). Predictions come from the nearest-protein baseline <code>nn1_lr</code> on v3b. The band is the 95% interval of random orders of the same proteins (permutation null).</div></div>
+<div class="row"><div class="lab">Result</div><div class="cnt"><div class="grid g2">
+<div class="chart"><h4>Cross-protein-negative probe (63 proteins)</h4><svg id="c3" viewBox="0 0 560 320"></svg></div>
+<div class="chart"><h4>Standard test (64 proteins)</h4><svg id="c4" viewBox="0 0 560 320"></svg></div></div>
+<table style="margin-top:10px"><thead><tr><th>Coverage</th><th>Probe AUROC</th><th>Null interval</th><th>Standard AUROC</th><th>Null interval</th></tr></thead><tbody>
+<tr><td>100%</td><td>0.627</td><td>-</td><td>0.676</td><td>-</td></tr><tr><td>75%</td><td>0.633</td><td>0.590-0.666</td><td>0.686</td><td>0.642-0.726</td></tr><tr><td>50%</td><td>0.605</td><td>0.565-0.702</td><td>0.653</td><td>0.597-0.742</td></tr><tr><td>25%</td><td>0.579</td><td>0.530-0.734</td><td>0.619</td><td>0.573-0.800</td></tr></tbody></table></div></div>
+<div class="row ans"><div class="lab">Answer</div><div class="cnt">Identity to the nearest training protein is not a usable confidence score on v3b. The curve stays inside the null band at every coverage, and keeping the most similar half of the proteins does not raise the AUROC. The agreement of two predictors behaves the same. The pooled values reproduce the documented ones (probe 0.627, standard 0.676).</div></div>
+<div class="row lim"><div class="lab">Limits</div><div class="cnt">v3b has few proteins with high identity to training (3% at 50% or more), so the score has little range. Neural models were not evaluated, their per-row scores are on the VM. A learned confidence head is not trained.</div></div>
+</div>
+</section>
+
+<section id="s6">
+<h2>6. R4: sets of nucleic-acid-binding and non-binding proteins</h2>
+<div class="blk">
+<div class="row req"><div class="lab">Request</div><div class="cnt">Collect sets of RNA-binding and DNA-binding proteins and a set of proteins that most likely do not bind nucleic acids.</div></div>
+<div class="row"><div class="lab">Method</div><div class="cnt">Script <code>89_build_na_binding_protein_sets.py</code>. UniProt REST, human, reviewed entries, length 50-1022. RNA set: GO:0003723 or KW-0694. DNA set: GO:0003677 or KW-0238. Negative set: no nucleic-acid GO term or keyword and annotation score 5. Clusters from MMseqs2 easy-cluster (section 2). Output in <code>data/na_binding_sets/</code>, not tracked in git.</div></div>
+<div class="row"><div class="lab">Result</div><div class="cnt"><div class="grid g2"><div class="chart"><h4>Proteins and clusters per set</h4><svg id="c5" viewBox="0 0 560 320"></svg></div>
+<div><table><thead><tr><th>Set</th><th>Proteins</th><th>Clusters</th></tr></thead><tbody><tr><td>RNA-binding only</td><td>1,202</td><td>930</td></tr><tr><td>DNA-binding only</td><td>1,914</td><td>776</td></tr><tr><td>Both</td><td>238</td><td>194</td></tr><tr><td>Not annotated (negatives)</td><td>9,976</td><td>5,641</td></tr></tbody></table></div></div></div></div>
+<div class="row ans"><div class="lab">Answer</div><div class="cnt">The sets exist at the sizes above. Grouping into clusters shrinks the RNA-only set by 23% and the DNA-only set by 59%, so a protein-disjoint split of these sets has to use the clusters.</div></div>
+<div class="row lim"><div class="lab">Limits</div><div class="cnt">"Not annotated" is not "does not bind". Some negatives may bind nucleic acids and are unannotated.</div></div>
+</div>
+</section>
+
+<section id="s7">
+<h2>7. R5 and R6: mutation screens and interpretation of scores</h2>
+<div class="blk">
+<div class="row req"><div class="lab">Request</div><div class="cnt">Find DNA-binding mutation screens in protein families (C2H2, homeodomain, bHLH, PUF, RRM, KH, Cas). Interpret ranking scores as percentile against dinucleotide-shuffled background, sliding windows, k-mer scoring and variant effect.</div></div>
+<div class="row"><div class="lab">Method</div><div class="cnt"><p>Literature and database search (PubMed, MaveDB, GEO, OSF). Four MaveDB score sets were downloaded and converted by <code>91_fetch_mavedb_nabp_dms.py</code>: <code>hgvs_pro</code> variants were applied to the translated target sequence and the wild-type residue of each substitution was checked against it.</p>
+<p>Scripts: <code>87_interpret_ranking_scores.py</code> (percentile against dinucleotide-preserving shuffles, windows, k-mer scan, variant effect), <code>87b_checkpoint_scorer.py</code> (wrapper of a V2 or V4 checkpoint), <code>92_dms_response_check.py</code> (Spearman correlation between the change of the model score under a mutation and the measured DMS score, with a permutation p-value and a BLOSUM62 baseline).</p></div></div>
+<div class="row"><div class="lab">Result</div><div class="cnt"><div class="grid g2"><div class="chart"><h4>Variants extracted per MaveDB set</h4><svg id="c6" viewBox="0 0 560 320"></svg></div>
+<div><table><thead><tr><th>Set</th><th>Nucleic acid</th><th>Readout</th><th>Rows</th><th>Licence</th></tr></thead><tbody>
+<tr><td>Pab1 RRM</td><td>RNA</td><td>growth</td><td>37,710</td><td>CC0</td></tr>
+<tr><td>Gal4 DBD, SEL_A 40 h</td><td>DNA</td><td>growth selection</td><td>1,196</td><td>CC0</td></tr>
+<tr><td>PAX6 paired domain</td><td>DNA</td><td>yeast one-hybrid</td><td>7,017</td><td>CC BY 4.0</td></tr>
+<tr><td>SpCas9</td><td>DNA, guide RNA</td><td>E. coli selection</td><td>2,469</td><td>CC0</td></tr></tbody></table>
+<p class="note">Wild-type mismatches: 0 in all four sets.</p></div></div>
+<h3>Candidate datasets that were not extracted</h3>
+<table><thead><tr><th>Dataset</th><th>Family, nucleic acid</th><th>Readout and size</th><th>State</th></tr></thead><tbody>
+<tr><td>MAX and Pho4, Hastings 2023 (OSF jmz8t)</td><td>bHLH, DNA</td><td>240 MAX mutants, more than 1,700 Kd values</td><td><span class="tag t-mid">direct Kd, layout not verified</span></td></tr>
+<tr><td>Barrera 2016 (UniPROBE)</td><td>mixed TFs, DNA</td><td>41 reference and 117 variant alleles (PBM)</td><td><span class="tag t-mid">academic-use licence</span></td></tr>
+<tr><td>Homeodomain alleles, Kock 2024</td><td>homeodomain, DNA</td><td>122 alleles (PBM)</td><td><span class="tag t-mid">columns not checked</span></td></tr>
+<tr><td>Forkhead variants, GSE297784</td><td>forkhead, DNA</td><td>61 natural and 22 designed (PBM)</td><td><span class="tag t-mid">tables not opened</span></td></tr>
+<tr><td>Najafabadi 2015</td><td>C2H2, DNA</td><td>B1H and PBM of natural domains</td><td><span class="tag t-mid">layout not verified</span></td></tr>
+<tr><td>AncSR1, Starr 2017 and Metzger 2024</td><td>nuclear receptor, DNA</td><td>about 160,000 variants, reporter</td><td><span class="tag t-no">activity, not binding</span></td></tr></tbody></table></div></div>
+<div class="row ans"><div class="lab">Answer</div><div class="cnt">Four open mutation screens (48,392 variants) are extracted with consistent numbering. The three scripts pass their selftests. Whether the V2 and V4 scores respond to the measured mutation effects is not yet answered, because the checkpoints are on the VM (commands in section 10).</div></div>
+<div class="row lim"><div class="lab">Limits</div><div class="cnt">The readouts are growth, selection or reporter assays and mix binding with stability. SpCas9 measures cleavage. For DNA-binding proteins the RNA-trained models are outside their training domain, so the test measures the response of the model and not the biology. Scripts 87b and 92 were not run on a real checkpoint.</div></div>
+</div>
+</section>
+
+<section id="s8">
+<h2>8. R7: the ENCODE 2D/3D protein map</h2>
+<div class="blk">
+<div class="row req"><div class="lab">Request</div><div class="cnt">State what the interactive map showed. In particular, whether transcription factors that lie near RBPs in the embedding space but are not RBPs can serve as negatives, and which results matter most for the machine-learning work.</div></div>
+<div class="row"><div class="lab">Method</div><div class="cnt"><p>Source: <code>docs/ENCODE_MAP.md</code>, scripts 82 and 83, analysis of 2026-11-26. 1,051 human proteins: 873 ENCODE TF ChIP-seq targets and 168 eCLIP targets, 39 with both assays.</p>
+<p>(1) ESM-2 650M mean embeddings per layer, centred cosine. (2) Binding profile of 248 TFs and 148 RBPs: log2 ratio of 5-mer frequency in peak windows over GC-matched unbound windows, 1,024 values per protein. (3) Tests against permutation nulls and bootstrap intervals: class and domain family of nearest neighbours, "RBP-likeness" score (mean cosine to RBP-only minus mean cosine to TF-only proteins), correlation of cosine with profile similarity and with peak overlap, ridge prediction of a profile for a held-out domain group, reproducibility between cell lines. (4) Consensus control: whether the known consensus 5-mer of 24 TFs is among the 20 most enriched.</p>
+<p>The map in the interactive page is a 2D/3D projection of the embedding, coloured by class or domain family, with a layer slider. All statistics are computed in the full 1,280-dimensional space, not on the projection.</p></div></div>
+<div class="row"><div class="lab">Result</div><div class="cnt">
+<p>The interactive map has a "Discoveries" panel at the top of the right-hand column. Each of the eight steps sets the layer, the colouring and the highlighted proteins, so a finding is shown with one click. The map is embedded below and opens in a separate tab with the button.</p>
+<div class="btns" style="margin:0 0 10px"><a class="btn" href="../results/encode_map/encode_protein_map.html">Open the full interactive map in a new tab</a></div>
+<table style="margin-bottom:10px"><thead><tr><th>Step in the map</th><th>What it shows</th><th>Number</th></tr></thead><tbody>
+<tr><td>1. Composition only (layer 0)</td><td>TFs and RBPs overlap</td><td>RBP-likeness AUROC 0.818, RBP nearest neighbour is an RBP in 55%</td></tr>
+<tr><td>2. Context layers separate TFs from RBPs</td><td>Layer 21 colouring by class</td><td>AUROC 0.973, last layer 0.882</td></tr>
+<tr><td>3. RBP-likeness beats the keyword</td><td>Continuous colour by score</td><td>0.973 against 0.853</td></tr>
+<tr><td>4. TFs that sit among RBPs</td><td>Nine labelled TF-only proteins inside the RBP region</td><td>5 of 9 have published RNA-binding evidence</td></tr>
+<tr><td>5. Proteins with both assays</td><td>All 39 dual-assay proteins labelled</td><td>28 of 39 carry the RNA keyword against 10 of 869 TF-only</td></tr>
+<tr><td>6. Domain families at middle layers</td><td>Colour by Pfam group, layer 18</td><td>same family 0.80 against 0.67 (layer 33), chance 0.37</td></tr>
+<tr><td>7. Close in space is not the same binding</td><td>Seven labelled proteins with similar 5-mer profiles and distant embeddings</td><td>r 0.75-0.86 with cosine -0.31 to -0.10</td></tr>
+<tr><td>8. Proposed negative tiers for TFs</td><td>Green safe TFs (411), orange uncertain TFs (25), grey other TFs, blue positives</td><td>Not yet tested in training</td></tr></tbody></table>
+<iframe src="../results/encode_map/encode_protein_map.html" title="ENCODE protein map" style="height:760px"></iframe>
+<h3>Nearest-neighbour test</h3>
+<table><thead><tr><th>Nearest neighbour of a protein is ...</th><th>Layer 0</th><th>Layer 10</th><th>Layer 18</th><th>Layer 22</th><th>Layer 33</th><th>Chance</th></tr></thead><tbody>
+<tr><td>a TF, for a TF</td><td>0.93</td><td>0.97</td><td>0.97</td><td>0.97</td><td>0.95</td><td>0.83</td></tr>
+<tr><td>an RBP, for an RBP</td><td>0.55</td><td>0.65</td><td><b>0.74</b></td><td>0.72</td><td>0.66</td><td>0.14</td></tr>
+<tr><td>a dual-assay protein, for a dual-assay protein</td><td>0.31</td><td>0.56</td><td>0.51</td><td>0.49</td><td>0.41</td><td>0.04</td></tr>
+<tr><td>of the same domain family</td><td>0.60</td><td>-</td><td><b>0.80</b></td><td>-</td><td>0.67</td><td>0.37</td></tr></tbody></table>
+<div class="grid g2" style="margin-top:12px">
+<div class="chart"><h4>RBP-likeness: eCLIP proteins against TF-only proteins</h4><svg id="c7" viewBox="0 0 560 320"></svg><div class="note">AUROC by layer. Baselines: UniProt RNA-binding keyword 0.853, fraction of G,S,Y,Q,N 0.647, length 0.504.</div></div>
+<div class="chart"><h4>TF-likeness: dual-assay RBPs against other RBPs</h4><svg id="c8" viewBox="0 0 560 320"></svg><div class="note">AUROC by layer. Baselines: fraction of G,S,Y,Q,N 0.745, UniProt DNA-binding keyword 0.688.</div></div></div>
+<h3>Findings</h3>
+<table><thead><tr><th>#</th><th>Finding</th><th>Number</th><th>Meaning for the model</th></tr></thead><tbody>
+<tr><td>1</td><td>Middle layers hold more class and family information than the last layer</td><td>RBP against TF AUROC 0.973 [0.948, 0.990] at layer 21 and 0.882 at layer 33. Same domain family of the nearest neighbour 0.80 (layer 18) against 0.67 (layer 33)</td><td>Frozen heads on layers 18 and 21 (queued, E1)</td></tr>
+<tr><td>2</td><td>Embedding similarity says little about binding-profile similarity</td><td>Spearman of cosine with 5-mer profile similarity at most 0.10. Peak overlap of TF-RBP pairs +0.007 to +0.031 over about 107,000 pairs. RNAcompete test 0.07-0.16</td><td>A protein embedding cannot be expected to transfer motifs to a new family, in line with the v3b results near the nearest-protein baseline</td></tr>
+<tr><td>3</td><td>Profile prediction for a held-out domain group is weak</td><td>Per-protein r 0.05-0.07, null 95th percentile 0.012</td><td>Above chance, far below practical use. Supports a hybrid with retrieval and sequence features</td></tr>
+<tr><td>4</td><td>ChIP-seq of an RBP is not its eCLIP</td><td>Own-pair Jaccard median 0.0083 against 0.0109 for other proteins (HepG2). 4 proteins with both profiles, r 0.057, p 0.085</td><td>ChIP-seq of RBPs is no source of RNA-binding labels</td></tr>
+<tr><td>5</td><td>Reproducibility between cell lines bounds in vivo evaluation</td><td>Own protein first between K562 and HepG2 for 45% of RBPs (eCLIP) and 24% of TFs (ChIP-seq). Jaccard about 0.09 for eCLIP</td><td>Ceiling for any cross-cell-line transfer test</td></tr>
+<tr><td>6</td><td>The 5-mer profiles are valid</td><td>Consensus 5-mer in the top 20 for 21 of 24 TFs</td><td>Findings 2 and 3 are not caused by empty profiles</td></tr>
+<tr><td>7</td><td>Repeats inflate profile similarity</td><td>ARNT, SOX6, ZNF282 and IKZF1 pairs with r 0.75-0.86 and cosine -0.31 to -0.10 share CACAC and GUGUG repeats</td><td>Repeat masking before any profile-based label (check E2, prepared, not run)</td></tr>
+<tr><td>8</td><td>RBP-likeness from the embedding is more accurate than the UniProt keyword</td><td>0.973 against 0.853</td><td>Usable as a protein-level filter when building negative sets</td></tr></tbody></table>
+<h3>TF-only proteins placed among RBPs by the map (layer 21)</h3>
+<table><thead><tr><th>Protein</th><th>RBP-likeness</th><th>UniProt keywords</th><th>Literature reading (search snippets, not verified in primary papers)</th></tr></thead><tbody>
+<tr><td>ZGPAT</td><td>0.336</td><td>DNA</td><td><span class="tag t-no">no RNA evidence found</span></td></tr>
+<tr><td>CEBPZ</td><td>0.315</td><td>none</td><td><span class="tag t-mid">partly supported (rRNA processing)</span></td></tr>
+<tr><td>PREB</td><td>0.289</td><td>DNA</td><td><span class="tag t-no">not supported</span></td></tr>
+<tr><td>CC2D1A</td><td>0.283</td><td>DNA</td><td><span class="tag t-no">not supported</span></td></tr>
+<tr><td>EED</td><td>0.271</td><td>none</td><td><span class="tag t-no">weak and disputed</span></td></tr>
+<tr><td>FUBP1</td><td>0.259</td><td>DNA</td><td><span class="tag t-ok">KH domains, single-stranded FUSE element</span></td></tr>
+<tr><td>CDC5L</td><td>0.255</td><td>RNA and DNA</td><td><span class="tag t-mid">splicing complex, partly supported</span></td></tr>
+<tr><td>YBX1</td><td>0.224</td><td>RNA and DNA</td><td><span class="tag t-ok">strong RNA binder</span></td></tr>
+<tr><td>AGO2</td><td>0.202</td><td>RNA</td><td><span class="tag t-ok">strong RNA binder</span></td></tr></tbody></table>
+</div></div>
+<div class="row ans"><div class="lab">Answer</div><div class="cnt"><p><b>TFs near RBPs as negatives.</b> Only TFs far from RBPs are safe, and they are easy negatives. TFs and RBPs separate almost completely at layers 18-22 (AUROC 0.973), so a random TF is recognised from the protein alone and does not test binding specificity. TFs close to RBPs are the hard negatives, but they often bind RNA: 3 of the 25 highest RBP-likeness TFs carry the UniProt RNA-binding keyword (CDC5L, YBX1, AGO2) against 10 of 869 TF-only proteins overall, and 5 of 10 checked proteins have published RNA-binding evidence of at least medium strength. Proteins with both assays carry the keyword in 28 of 39 cases against 10 of 869 (Fisher p 5e-36).</p>
+<p><b>Proposed design, not run.</b> Safe negatives: TFs with DNA-binding annotation, no RNA keyword, no RNA GO term and low RBP-likeness. Uncertain: TFs at the top of the RBP-likeness list, excluded from training and used to measure how the model scores possible dual binders. Evaluation on the v3b cross-protein-negative probe, compared over 3 seeds with the seed spread (0.531 +- 0.027 ordinary labels, 0.559 +- 0.010 cross-protein negatives).</p>
+<p><b>Related result in the project.</b> Adding 248 TFs as extra training rows (857,839 rows) gave probe AUROC 0.547 +- 0.016 against 0.531 +- 0.027 (ordinary labels) and 0.535 +- 0.021 against 0.559 +- 0.010 (cross-protein negatives). TFs were extra data there and not negative proteins, so this does not answer the question.</p></div></div>
+<div class="row lim"><div class="lab">Limits</div><div class="cnt">The classes are the ENCODE target lists, so they describe which proteins ENCODE assayed with which method. P-values are not corrected for 34 layers and the best layers were chosen after the fact. Only 4 proteins have both a ChIP-seq and an eCLIP profile. Repeat masking and blacklist filtering were not applied to the windows.</div></div>
+</div>
+</section>
+
+<section id="s9">
+<h2>9. R8: ideas that were not implemented</h2>
+<table><thead><tr><th>Idea</th><th>Reason</th><th>Needed</th></tr></thead><tbody>
+<tr><td>Domain against non-domain mutation displacement of embeddings</td><td>Needs the model on a GPU and a domain table</td><td>VM run</td></tr>
+<tr><td>Separation of stability and specificity mutations</td><td>Needs a stability predictor or labels and a binding dataset with mutants</td><td>ProteinGym-type labels, ProNAB or Hastings data</td></tr>
+<tr><td>Cross-attention interaction module for contact maps</td><td>Needs 3D complexes (Track C in <code>NEXT_STEPS.md</code>) and GPU training</td><td>Structures, training time</td></tr>
+<tr><td>Learned confidence head</td><td>Needs neural per-row scores</td><td>Scores from the VM</td></tr>
+<tr><td>Ranking over protein variants (as in RNAcompete over RNAs)</td><td>Proposal only</td><td>Design decision</td></tr>
+<tr><td>ESMC and ProtT5 comparison, structural similarity</td><td>Only ESM-2 650M embeddings exist locally, Foldseek is not installed</td><td>Embeddings of the other models, AlphaFold models of the 1,051 proteins, Foldseek</td></tr>
+</tbody></table>
+</section>
+
+<section id="s10">
+<h2>10. Next steps</h2>
+<h3>VM commands (after <code>git pull</code> of commit 9ef0f57)</h3>
+<div class="card"><pre>cd /vol/space/protein_rna_ml &amp;&amp; git pull &amp;&amp; source /vol/space/venv_emb/bin/activate
+python scripts/91_fetch_mavedb_nabp_dms.py fetch &amp;&amp; python scripts/91_fetch_mavedb_nabp_dms.py build
+PYTHON=python nohup bash scripts/run_new_checks.sh &gt; results/new_checks_runner.log 2&gt;&amp;1 &amp;
+PYTHON=python LAYERS="18 21" SEEDS="42 0 1" CONFIGS="bilinear:std bilinear:xneg" nohup bash scripts/run_v3b_layers.sh &gt; results/v3b_layers_18_21_runner.log 2&gt;&amp;1 &amp;</pre>
+<p class="note">Full text with expected output: <code>docs/VM_RUNBOOK.md</code>, sections 5.4-5.6. Not verified on the VM: MaveDB access, the checkpoints <code>v2_v3b_seed42</code> and <code>v4_v3b_seed42</code>, scripts 87b and 92 on a real model.</p></div>
+<h3>Manual steps</h3>
+<table><thead><tr><th>Item</th><th>Link</th><th>Target</th></tr></thead><tbody>
+<tr><td>ProNAB full table (Download tab or request to the authors)</td><td><a href="https://web.iitm.ac.in/bioinfo2/pronab/">web.iitm.ac.in/bioinfo2/pronab</a></td><td><code>data/raw/new_assays/pronab/pronab_full.csv</code></td></tr>
+<tr><td>dbAMEPNI</td><td><a href="http://zhulab.ahu.edu.cn/dbAMEPNI">zhulab.ahu.edu.cn/dbAMEPNI</a>, <a href="https://academic.oup.com/database/article/doi/10.1093/database/bay034/4959188">paper supplement</a></td><td><code>data/raw/new_assays/dbamepni/</code></td></tr>
+<tr><td>Barrera 2016 files and licence</td><td><a href="https://thebrain.bwh.harvard.edu/uniprobe/downloads.php">UniPROBE downloads</a></td><td>file list and licence text</td></tr>
+<tr><td>Najafabadi C2H2 tables</td><td><a href="https://hugheslab.ccbr.utoronto.ca/supplementary-data/C2H2_B1H/">hugheslab C2H2_B1H</a></td><td>column names of two xlsx files</td></tr>
+<tr><td>MAX and Pho4 data</td><td><a href="https://osf.io/jmz8t">osf.io/jmz8t</a></td><td>file names and columns</td></tr>
+<tr><td>OmniBioTE licence</td><td><a href="https://github.com/nyuolab/OmniBioTE">GitHub</a> and <a href="https://huggingface.co/WeiHua/OmniBioTE">Hugging Face</a></td><td>which licence is valid</td></tr>
+<tr><td>NPBIP repository contents</td><td><a href="https://github.com/OrensteinLab/NPBIP">OrensteinLab/NPBIP</a></td><td>data folder and LICENSE</td></tr>
+<tr><td>Structural similarity</td><td>AlphaFold DB, Foldseek</td><td>models for the 1,051 accessions, then script 88 with <code>--sim_tsv</code></td></tr>
+</tbody></table>
+</section>
+
+<footer>Generated from repository files on 2026-12-03. Charts are drawn in the browser from the embedded numbers and need no internet connection.</footer>
+<div class="tip" id="tip"></div>
+
+<script>
+const L={
+ rho_all:[0.197,0.251,0.257,0.278,0.362,0.368,0.425,0.476,0.457,0.418,0.358,0.359,0.303,0.313,0.328,0.299,0.299,0.283,0.271,0.309,0.306,0.310,0.318,0.312,0.291,0.287,0.287,0.273,0.260,0.250,0.232,0.226,0.238,0.261],
+ rho_hit:[0.287,0.260,0.261,0.289,0.271,0.277,0.248,0.268,0.276,0.333,0.375,0.319,0.328,0.326,0.307,0.296,0.301,0.305,0.331,0.322,0.335,0.337,0.336,0.342,0.348,0.355,0.358,0.364,0.362,0.345,0.355,0.350,0.349,0.381],
+ auc_far:[0.728,0.768,0.778,0.781,0.797,0.798,0.820,0.860,0.898,0.888,0.883,0.919,0.916,0.901,0.927,0.909,0.916,0.914,0.919,0.925,0.926,0.927,0.927,0.924,0.916,0.910,0.901,0.885,0.866,0.854,0.823,0.829,0.810,0.760]};
+const SEL={
+ probe:{cov:[1,.9,.75,.5,.25,.1],auc:[.627,.627,.633,.605,.579,.593],lo:[.627,.604,.590,.565,.530,.482],hi:[.627,.647,.666,.702,.734,.793],n:[63,57,47,32,16,6]},
+ std:{cov:[1,.9,.75,.5,.25,.1],auc:[.676,.677,.686,.653,.619,.597],lo:[.676,.653,.642,.597,.573,.490],hi:[.676,.703,.726,.742,.800,.862],n:[64,58,48,32,16,6]}};
+const RB=[.818,.764,.772,.786,.774,.766,.746,.799,.909,.909,.872,.933,.949,.940,.956,.937,.947,.953,.971,.969,.971,.973,.969,.964,.961,.953,.946,.936,.928,.927,.907,.908,.891,.882];
+const TFL=[.710,.717,.720,.721,.726,.717,.674,.611,.560,.611,.653,.560,.602,.545,.516,.524,.524,.524,.514,.497,.527,.504,.540,.564,.573,.592,.604,.619,.619,.620,.623,.610,.599,.551];
+const C={a:'#1f6fd1',b:'#d9731c',c:'#1f9d63',d:'#b4309e',g:'#d9e0ee'};
+const tip=document.getElementById('tip');
+function showTip(e,t){tip.style.display='block';tip.innerHTML=t;tip.style.left=e.clientX+12+'px';tip.style.top=e.clientY+12+'px'}
+function hideTip(){tip.style.display='none'}
+function ax(W,H,m,x0,x1,y0,y1,xl,yl,xt,yt){
+ let s='';
+ for(const v of yt){const y=m.t+(H-m.t-m.b)*(1-(v-y0)/(y1-y0));s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="${C.g}"/><text x="${m.l-6}" y="${y+4}" text-anchor="end">${v}</text>`}
+ for(const v of xt){const x=m.l+(W-m.l-m.r)*(v-x0)/(x1-x0);s+=`<text x="${x}" y="${H-m.b+16}" text-anchor="middle">${v}</text>`}
+ s+=`<text x="${(W+m.l-m.r)/2}" y="${H-4}" text-anchor="middle">${xl}</text><text transform="translate(12 ${(H+m.t-m.b)/2}) rotate(-90)" text-anchor="middle">${yl}</text>`;
+ return s}
+function line(id,series,o){
+ const W=560,H=320,m={l:46,r:12,t:12,b:38};
+ const px=x=>m.l+(W-m.l-m.r)*(x-o.x0)/(o.x1-o.x0),py=y=>m.t+(H-m.t-m.b)*(1-(y-o.y0)/(o.y1-o.y0));
+ let s=ax(W,H,m,o.x0,o.x1,o.y0,o.y1,o.xl,o.yl,o.xt,o.yt);
+ if(o.band){const b=o.band;s+=`<polygon points="${b.x.map((x,i)=>px(x)+','+py(b.hi[i])).join(' ')+' '+b.x.slice().reverse().map((x,i)=>px(x)+','+py(b.lo.slice().reverse()[i])).join(' ')}" fill="#1f6fd1" opacity=".16"/>`}
+ for(const se of series){s+=`<polyline fill="none" stroke="${se.color}" stroke-width="2.4" points="${se.x.map((x,i)=>px(x)+','+py(se.y[i])).join(' ')}"/>`;
+  if(se.x.length>2||o.dots)se.x.forEach((x,i)=>{s+=`<circle cx="${px(x)}" cy="${py(se.y[i])}" r="4" fill="${se.color}" data-t="${se.name}, ${o.xl} ${x}: ${se.y[i]}${se.extra?' ('+se.extra[i]+')':''}"/>`})}
+ if(o.mark){for(const k of o.mark){s+=`<line x1="${px(k.x)}" x2="${px(k.x)}" y1="${m.t}" y2="${H-m.b}" stroke="${C.b}" stroke-dasharray="4 4"/><text x="${px(k.x)+4}" y="${m.t+12}" style="fill:#d9731c">${k.t}</text>`}}
+ let lx=m.l+10,ly=H-m.b-8-series.length*0;for(const se of series){s+=`<rect x="${lx}" y="${H-m.b-26}" width="12" height="4" fill="${se.color}"/><text x="${lx+16}" y="${H-m.b-21}">${se.name}</text>`;lx+=se.name.length*6.2+34}
+ const el=document.getElementById(id);el.innerHTML=s;
+ el.querySelectorAll('circle').forEach(c=>{c.onmousemove=e=>showTip(e,c.dataset.t);c.onmouseleave=hideTip})}
+const layers=[...Array(34).keys()];
+const hl=(n,v,c)=>({name:n,color:c,x:[0,33],y:[v,v]});
+line('c1',[{name:'all pairs',color:C.a,x:layers,y:L.rho_all},{name:'hit pairs only',color:C.c,x:layers,y:L.rho_hit}],{x0:0,x1:33,y0:0,y1:.6,xl:'ESM-2 layer',yl:'Spearman rho',xt:[0,5,10,15,20,25,30,33],yt:[0,.2,.4,.6],mark:[{x:7,t:'0.476, layer 7'}]});
+line('c2',[{name:'AUROC, no-hit pairs',color:C.d,x:layers,y:L.auc_far}],{x0:0,x1:33,y0:.5,y1:1,xl:'ESM-2 layer',yl:'AUROC',xt:[0,5,10,15,20,25,30,33],yt:[.5,.6,.7,.8,.9,1],mark:[{x:14,t:'0.927, layer 14'}]});
+for(const [id,k] of [['c3','probe'],['c4','std']]){const d=SEL[k];
+ line(id,[{name:'ordered by identity',color:C.a,x:d.cov,y:d.auc,extra:d.n.map(n=>n+' proteins')}],{x0:0,x1:1,y0:.4,y1:.9,xl:'coverage',yl:'AUROC',xt:[0,.25,.5,.75,1],yt:[.4,.5,.6,.7,.8,.9],band:{x:d.cov,lo:d.lo,hi:d.hi}})}
+line('c7',[{name:'embedding score',color:C.a,x:layers,y:RB},hl('RNA-binding keyword .853',.853,C.b),hl('G,S,Y,Q,N .647',.647,C.d),hl('length .504',.504,'#93a0b8')],{x0:0,x1:33,y0:.4,y1:1,xl:'ESM-2 layer',yl:'AUROC',xt:[0,5,10,15,20,25,30,33],yt:[.4,.6,.8,1],mark:[{x:21,t:'0.973, layer 21'}]});
+line('c8',[{name:'embedding score',color:C.a,x:layers,y:TFL},hl('G,S,Y,Q,N .745',.745,C.d),hl('DNA-binding keyword .688',.688,C.b)],{x0:0,x1:33,y0:.4,y1:.8,xl:'ESM-2 layer',yl:'AUROC',xt:[0,5,10,15,20,25,30,33],yt:[.4,.5,.6,.7,.8]});
+function bars(id,items,o){
+ const W=560,H=320,m={l:54,r:12,t:26,b:46},max=o.max,bw=(W-m.l-m.r)/items.length;let s='';
+ for(let i=0;i<=4;i++){const v=max*i/4,y=m.t+(H-m.t-m.b)*(1-i/4);s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="${C.g}"/><text x="${m.l-6}" y="${y+4}" text-anchor="end">${Math.round(v).toLocaleString()}</text>`}
+ items.forEach((it,i)=>{const n=it.v.length,w=bw*.7/n;it.v.forEach((v,j)=>{const h=(H-m.t-m.b)*v/max,x=m.l+bw*i+bw*.15+w*j,y=H-m.b-h;
+  s+=`<rect x="${x}" y="${y}" width="${w-3}" height="${h}" rx="3" fill="${o.colors[j]}" data-t="${it.name}, ${o.names[j]}: ${v.toLocaleString()}"/><text x="${x+w/2-1.5}" y="${y-4}" text-anchor="middle">${v.toLocaleString()}</text>`});
+  s+=`<text x="${m.l+bw*i+bw/2}" y="${H-m.b+16}" text-anchor="middle">${it.name}</text>`});
+ o.names.forEach((n,j)=>{s+=`<rect x="${m.l+10+j*110}" y="6" width="12" height="8" fill="${o.colors[j]}"/><text x="${m.l+26+j*110}" y="14">${n}</text>`});
+ const el=document.getElementById(id);el.innerHTML=s;el.querySelectorAll('rect[data-t]').forEach(c=>{c.onmousemove=e=>showTip(e,c.dataset.t);c.onmouseleave=hideTip})}
+bars('c5',[{name:'RNA only',v:[1202,930]},{name:'DNA only',v:[1914,776]},{name:'both',v:[238,194]},{name:'not annotated',v:[9976,5641]}],{max:10000,colors:[C.a,C.b],names:['proteins','clusters']});
+bars('c6',[{name:'Pab1 RRM',v:[37710]},{name:'PAX6',v:[7017]},{name:'SpCas9',v:[2469]},{name:'Gal4 DBD',v:[1196]}],{max:40000,colors:[C.c],names:['variants kept']});
+document.querySelectorAll('#flt button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#flt button').forEach(x=>x.classList.remove('on'));b.classList.add('on');const f=b.dataset.f;document.querySelectorAll('#srcT tbody tr').forEach(r=>r.style.display=(f==='all'||r.dataset.k.split(' ').includes(f))?'':'none')});
+</script>
+</body>
+</html>

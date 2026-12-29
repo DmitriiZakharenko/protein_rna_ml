@@ -1,6 +1,6 @@
 # Project inventory
 
-State of the repository on 2026-11-26. The inventory is based on a full read of all scripts, documents and result directories by eight reviewers (one per slice: Phase 1-2 code, Phase 3 code, eCLIP code, v3b code, audits and layer tests, documentation, results and data layout, VM commands), on `py_compile` of every script, on a check of relative links in the Markdown files and on `git ls-files`. Navigation: [`README.md`](README.md) (project logic diagram, results, quick start), [`SCRIPTS.md`](SCRIPTS.md) (map of every script and module), [`docs/VM_RUNBOOK.md`](docs/VM_RUNBOOK.md) (GPU VM commands), [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md) (every run with its decision rule), [`NEXT_STEPS.md`](NEXT_STEPS.md) (plan and open checks).
+State of the repository on 2026-12-29, updated from the inventory of 2026-11-26. Sections 1 and 6 are current. Sections 2 to 5 describe the review of 2026-11-26 and are kept as the record of that review. The inventory of 2026-11-26 is based on a full read of all scripts, documents and result directories by eight reviewers (one per slice: Phase 1-2 code, Phase 3 code, eCLIP code, v3b code, audits and layer tests, documentation, results and data layout, VM commands), on `py_compile` of every script, on a check of relative links in the Markdown files and on `git ls-files`. Navigation: [`README.md`](README.md) (project logic diagram, results, quick start), [`SCRIPTS.md`](SCRIPTS.md) (map of every script and module), [`docs/VM_RUNBOOK.md`](docs/VM_RUNBOOK.md) (GPU VM commands), [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md) (every run with its decision rule), [`NEXT_STEPS.md`](NEXT_STEPS.md) (plan and open checks).
 
 ## 1. Layout
 
@@ -9,8 +9,8 @@ State of the repository on 2026-11-26. The inventory is based on a full read of 
 | `README.md`, `SCRIPTS.md`, `INVENTORY.md`, `EXPERIMENT_LOG.md`, `NEXT_STEPS.md`, `requirements.txt`, `LICENSE` | yes | entry documents |
 | `docs/` | yes | `METHODS.md`, `DATA.md`, `DATA_SOURCES_AND_DOWNLOADS.md`, `DATA_QUALITY_DATASETS.md`, `DATA_CLIP_PRIM_INVENTORY.md`, `STRATEGY.md`, `VM_RUNBOOK.md`, `ENCODE_MAP.md` |
 | `docs/archive/` | yes | completed plans (`PROJECT_PLAN`, `RESEARCH_ROADMAP`, `PHASE3A_PLAN`, `PHASE3B_STATUS`, `CROSS_ASSAY_PLAN`, `DOMAIN_AWARE_PLAN`), legacy dashboards, five figures that no document cites |
-| `scripts/` | yes | 80 Python scripts (numbered 01-83, chronological) and 11 runners `run_*.sh` |
-| `scripts/archive/` | yes | 23 scripts and runners that are superseded, one-off or invalid for the current data (reason per file in `SCRIPTS.md`) |
+| `scripts/` | yes | 107 Python scripts (numbered 01-108, chronological, 85-108 are the KDBI-RP audit and the affinity package) and 12 runners `run_*.sh` |
+| `scripts/archive/` | yes | 22 scripts and runners that are superseded, one-off or invalid for the current data (reason per file in `SCRIPTS.md`) |
 | `src/` | yes | data loaders, splits, negative sampling, models |
 | `configs/` | yes | 8 YAML and list files |
 | `results/` | metrics, small tables and summaries (`encode_map/` protein table, profiles and statistics of script 82, `encode_peaks/` overlap tables of script 83) | final and intermediate result files. Logs, per-protein example tables and smoke runs are ignored |
@@ -48,3 +48,13 @@ The list is in [`NEXT_STEPS.md`](NEXT_STEPS.md), section "Open checks" (RBNS pro
 ## 5. Data folders not touched
 
 `data/embeddings`, `data/eclip`, `data/processed`, `data/generalized` and `data/benchmarks/v3a_cross_neg` are inputs of early-phase scripts and are not read by the v3b pipeline. They are kept until the early phases are rerun or retired. `data/archive_unused/` (ignored) holds `rnacompete_nonhuman.tsv`, which no script reads. `rnacompete_all.tsv` is read by script 72 and `rnacompete_human.tsv` by script 80.
+
+## 6. Review of 2026-12-29
+
+Scope: scripts 85 to 108, the KDBI-RP audit (`docs/KD_AUDIT_STATE.md`), `share_affinity/`, the numbers in `README.md`, `NEXT_STEPS.md` and the documents of `docs/`. Three independent read-only reviews covered splits and leakage, metrics and statistics, and the audit tables with `share_affinity/`.
+
+Layout changes: `SCRIPTS.md` lists scripts 85, 86, 93 to 108 and `log_entry.py`. `README.md` has status rows for the KDBI-RP audit and the affinity package. `.gitignore` excludes `share_affinity/*/` and `*.zip` (the README of the package stays tracked). `affinity.zip` and the Playwright profile `data/external/kd_audit/.browser_profile` were deleted. `data/external/kd_audit/` (3.0 GB) and `share_affinity/` data are not in git.
+
+Corrections: `results/phase1_summary.json` gives 96 RBNS proteins (was 52), checked against `data/splits/rbns/split_map.tsv` (96 proteins, 72 / 11 / 13) and 284,642 rows in the split files. The union of the three in vitro datasets is 168 proteins because names overlap between datasets. The share of RNAs above 60 nt is 51% for the expanded external set (275 of 540). The wording of the layer analysis, of the RBP against TF AUROC, of the v3b homology figure, of the split statements (v3a name overlap, eCLIP rows in the v3b test set) and of the nearest-protein interval was corrected in `README.md`, `NEXT_STEPS.md` and `docs/`.
+
+Open findings are listed in `NEXT_STEPS.md` (section "Open checks"). They concern the cross-protein probe (strata not neutral to the RNA prior, protein-side and RNA-length shortcuts, definition of negatives), protein-level instead of cluster-level bootstrap, selection of layers, and the unreviewed label scripts of the upstream repositories. The KDBI-RP tables were reviewed and were not changed. The findings are listed in `NEXT_STEPS.md`.

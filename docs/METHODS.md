@@ -91,7 +91,7 @@ This document records the methodological choices of the project: encodings, spli
 
 ### 3.1 Protein-Aware Split
 
-**What it is**: The dataset is divided into train / validation / test subsets such that **no protein appears in more than one subset**. All examples (positive and negative) for a given protein are assigned to the same split.
+**What it is**: The dataset is divided into train / validation / test subsets such that **no protein appears in more than one subset**. All examples (positive and negative) for a given protein are assigned to the same split. In v3a one test and two validation protein names and one test and five validation sequences also occur in train (`results/split_integrity/v3a.json`), v3b has none.
 
 **Current split ratios (by number of proteins)**:
 
@@ -413,7 +413,7 @@ Reported AUROC=0.798 in older notes used a slightly different row filter; treat 
 
 1. **Single-class proteins** (88%): 84 of 96 proteins have only positive *or* only negative examples. Per-protein AUROC is undefined for these; only 9 proteins contribute to the metric.
 
-2. **Sliding window max-pooling bias**: RNAs >60 nt are split into overlapping 60 nt windows; the pair score is the maximum window score. Long RNAs (56% of pairs) receive mean probability 0.809 vs 0.186 for short RNAs, independent of actual binding. This inflates AUROC/AUPRC for datasets where positives tend to be long RNAs.
+2. **Sliding window max-pooling bias**: RNAs >60 nt are split into overlapping 60 nt windows; the pair score is the maximum window score. Long RNAs (51% of the 540 pairs of the expanded set, counted on `data/external/external_benchmark_expanded.tsv` on 2026-12-29) receive mean probability 0.809 vs 0.186 for short RNAs, independent of actual binding. This inflates AUROC/AUPRC for datasets where positives tend to be long RNAs.
 
 3. **High positive class rate** (72%): Random classifier AUPRC baseline is already 0.717. The effective improvement over random is +0.21, not the apparent 0.21 above 0.5.
 
@@ -523,7 +523,7 @@ Scope of the reported numbers, stated per item.
 
 ### 8.2 Homology between splits
 
-Splits in v2 and v3a are by protein name or construct name. The audit of section 3.4 measures the resulting overlap: 62% of the v3a test proteins have a training protein at >= 50% identity, and v3a probe AUROC is 0.52-0.53 (V4) without a detectable homolog and 0.87-0.88 at >= 70% identity. `generalized_v3b` controls homology (3% of test proteins at >= 50%). The v2 split (24 test proteins, for example RBM4 and RBM4B on different sides) was not audited with MMseqs2.
+Splits in v2 and v3a are by protein name or construct name. The audit of section 3.4 measures the resulting overlap: 62% of the v3a test proteins have a training protein at >= 50% identity, and v3a probe AUROC is 0.52-0.53 (V4) without a detectable homolog and 0.87-0.88 at >= 70% identity. `generalized_v3b` controls homology (3% of test proteins at >= 50% by the best local hit at any coverage, 86% have a hit at >= 30% with mostly low coverage, so domain-level homology remains). The v2 split (24 test proteins, for example RBM4 and RBM4B on different sides) was not audited with MMseqs2.
 
 ### 8.3 Negatives
 
