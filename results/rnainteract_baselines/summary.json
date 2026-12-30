@@ -1,0 +1,39 @@
+{
+ "rna_only": {
+  "auroc": 0.5432710207961527,
+  "ci_family_bootstrap": [
+   0.502124075597038,
+   0.6292028106145316
+  ]
+ },
+ "protein_only": {
+  "auroc": 0.5015780417337476,
+  "ci_family_bootstrap": [
+   0.500156245000082,
+   0.5038052164822154
+  ]
+ },
+ "joint_concat": {
+  "auroc": 0.5445548161044342,
+  "ci_family_bootstrap": [
+   0.503015863218183,
+   0.6302673583800613
+  ]
+ },
+ "protein_rate_in_train": {
+  "auroc": 0.7332404079357354,
+  "ci_family_bootstrap": [
+   0.6703132107309704,
+   0.7985702987764298
+  ],
+  "share_test_proteins_seen_in_train": 0.9998430387694239
+ },
+ "data": {
+  "train_rows": 109475,
+  "test_rows": 12742,
+  "train_pos_rate": 0.3272619319479333,
+  "test_pos_rate": 0.3854967822947732,
+  "test_rna_families": 126,
+  "test_rows_with_rna_seen_in_train": 0.0
+ }
+}

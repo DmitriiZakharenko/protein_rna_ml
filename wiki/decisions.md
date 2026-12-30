@@ -1,0 +1,15 @@
+# Decisions and rules
+
+| Rule or decision | Reason | Where recorded |
+|---|---|---|
+| Chat in Russian, every written document, README, comment and commit message in English | Project owner instruction | `~/.claude/CLAUDE.md` |
+| Documents: descriptive and neutral tone, no semicolons joining clauses, no dashes as pauses, hyphens only in compounds and ranges | Project owner style, applied to README, log and docs on 2026-12-30 | `~/.claude/CLAUDE.md`, commit "Documents: punctuation style" |
+| No commit, push, deletion, move or tag without an explicit request in the current conversation | Safety rule | `~/.claude/CLAUDE.md` |
+| The KDBI-RP tables (`data/external/kd_audit/`) are not changed in the current phase | Owner instruction of 2026-12-29, findings are only recorded | `NEXT_STEPS.md` |
+| Claims about new proteins use the v3b cluster split and the probe v2 with intervals that resample clusters. The old probe stays for comparison only | Shortcuts found by `scripts/109` | `docs/HYPOTHESIS_TESTS.md` section 2 |
+| Strata of a paired probe are defined by the anchor protein | Strata by row protein break the RNA neutrality | `scripts/114` |
+| In vitro and in vivo (eCLIP) are evaluated as separate tracks and not pooled | Owner request of 2026-12-30, assays differ in negatives and shortcuts | `docs/HYPOTHESIS_TESTS.md` section 2b |
+| Decision rules of a test are written before the run | Avoids choosing the rule after the result | `docs/HYPOTHESIS_TESTS.md` |
+| Packages are not installed and nothing is sent to external services without approval. Public downloads by link are allowed | Safety rule | `~/.claude/CLAUDE.md` |
+| iCloud files are fetched with `brctl download`, long reads run in the background | Evicted files hang the shell | `wiki/data-map.md` |
+| The `share_affinity/` package carries no licence section and no working notes | Owner request of 2026-12-29 | `share_affinity/README.md` |

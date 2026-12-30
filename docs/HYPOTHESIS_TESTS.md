@@ -16,7 +16,7 @@ Verified means that the script ran and the numbers come from a result file. Not 
 | H1 | cap eCLIP at 5000 positives and 5000 negatives per dataset, train on more eCLIP datasets | Not tested | section 4.1 | VM |
 | H2 | single model against protein-specific CNN baselines on eCLIP | RNA-only per-protein models exist (`scripts/25`, `52`), CNN per protein does not | section 4.2 | VM |
 | H3 | mean-pooled FM embeddings, concatenated, MLP or TabPFN | MLP heads done (`scripts/67`), TabPFN not | section 4.3 | VM |
-| H4 | transfer eCLIP to RNAinteract and back | eCLIP to in vitro done (`scripts/74`), RNAinteract data not in the project | section 4.4 | needs data |
+| H4 | transfer eCLIP to RNAInterAct and back | Public RNAInterAct downloaded, shortcut baselines done (`scripts/119`) | section 4.4 | local controls done, models on VM |
 | H5 | more hyper-parameter search | Not done | section 4.5 | VM |
 | H6 | fine-tune RNA-FM with frozen protein embeddings | Not done | section 4.6 | VM |
 | H7 | length augmentation of eCLIP windows (101, 151, 201 and variable) | Not done | section 4.7 | VM |
@@ -109,10 +109,10 @@ Design: rerun the heads on probe v2, add TabPFN on PCA(64) of the protein embedd
 Decision: TabPFN matches the MLP if the cluster-bootstrap interval of the difference contains 0.
 Limits: `tabpfn` is not installed on this machine and has not been checked on the VM. It is not installed without approval.
 
-### 4.4 H4, transfer between eCLIP and RNAinteract
-Hypothesis: a model trained on eCLIP loses AUROC on RNAinteract and the reverse, and the loss exceeds the loss between in vitro assays.
-Status: the RNAinteract data used by the RPIembeddor2 thesis are not in the project (repository named in the notes: `github.com/josgiort/RPIEmbeddor2.0`). Script 74 gives the project's own reverse transfer (eCLIP-trained k-mer model on in vitro data, mean AUROC 0.670 [0.611, 0.723]).
-Needed: the processed RNAinteract table and its split from Max or from the repository.
+### 4.4 H4, transfer between eCLIP and RNAInterAct
+Hypothesis: a model trained on eCLIP loses AUROC on RNAInterAct and the reverse, and the loss exceeds the loss between in vitro assays.
+Status: the RNAInterAct archive of the original RPIembeddor paper is public (https://ml.informatik.uni-freiburg.de/research-artifacts/RNAInterAct/RNAInterAct.tar.gz) and is stored in `data/external/rnainteract/`, see `wiki/sources-thesis-data.md`. Script 119 converts it and measures shortcuts on its RNA-family-disjoint test set (12,742 rows, 126 RNA families): RNA composition scores 0.543 (family bootstrap 0.502 to 0.629), protein composition 0.502, both 0.545, but the positive rate of the protein in the training set scores 0.733 (0.670 to 0.799), because 99.98 percent of the test proteins occur in the training set. A pair model on RNAInterAct can therefore reach 0.73 by memorising proteins, and a transfer test has to report this control. Script 74 gives the project's own reverse transfer (eCLIP-trained k-mer model on in vitro data, mean AUROC 0.670 [0.611, 0.723]). The thesis regenerated its own copy of the dataset (122,199 rows), the public archive has 122,217 rows and no validation split.
+Needed for the test itself: the eCLIP track in the same format and the VM runs (blocks C and H).
 Decision: transfer loss is reported per direction with a cluster bootstrap. A loss larger than that between SELEX and RBNS is taken as assay shift.
 
 ### 4.5 H5, hyper-parameter search
@@ -207,7 +207,7 @@ Each line states what changes in the eCLIP track. Everything not named is the sa
 | H1 | In vivo track is the training set. Caps of 1,000, 5,000 and all positives per eCLIP dataset, cell-line-specific and pooled training | Cap accepted if the probe AUROC loses less than the seed standard deviation |
 | H2 | Native: per-protein models (script 52, one-hot CNN) against a single model on the protein-cluster test, seen proteins only for the per-protein models (RNA-disjoint) | Thesis per-protein CNN mean 0.873 (new negatives), project per-protein k-mer LR median 0.737 on cross-protein negatives |
 | H3 | Pooled-embedding MLP and TabPFN on the eCLIP track, thesis MLP baseline 0.703 (protein-disjoint) and 0.912 (RNA-disjoint) | Same rule as section 4.3 |
-| H4 | The thesis RNAInterAct table as second in vivo-like source and eCLIP as the first, both directions | Needs the RNAInterAct files, see section 7 |
+| H4 | The thesis RNAInterAct table as second in vivo-like source and eCLIP as the first, both directions | Public archive in `data/external/rnainteract/`, shortcut control in section 4.4 |
 | H5 | NePS Hyperband (as in the thesis) or random search on the eCLIP validation split, thesis did HPO only on RNAInterAct | Same rule as section 4.5 |
 | H6 | Fine-tuning RNA-FM on eCLIP windows with frozen ESM-2 | Control: RNA-only fine-tuned model (expected to rise on genomic negatives, invisible on the probe) |
 | H7 | Window lengths 101, 151 and 201 and variable length windows come from the Skipper peaks (`data/raw/eclip_skipper`) | Same rule as section 4.7 |
@@ -232,6 +232,7 @@ Variables as in `docs/VM_RUNBOOK.md` (`$SSH`, `$HOST`, `$VMDIR`). All commands r
 **Block A, code and probe v2 (CPU, minutes)**
 ```bash
 cd /vol/space/protein_rna_ml && git pull && git log --oneline -3
+source /vol/space/venv_emb/bin/activate      # environment of the VM, see wiki/vm.md
 python3 -I scripts/110_build_probe_v2.py selftest
 python3 -I scripts/110_build_probe_v2.py --data_dir data/generalized_v3b --out_dir data/benchmarks/v3b_cross_neg_v2 --allow_absent
 cat data/benchmarks/v3b_cross_neg_v2/cross_neg_probe/build_summary.json | head -20

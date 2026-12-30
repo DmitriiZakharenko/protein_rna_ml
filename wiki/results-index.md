@@ -1,0 +1,48 @@
+# Results index
+
+Each line gives the number, what it measures, and the file it comes from. Statuses follow `EXPERIMENT_LOG.md`. A result stated without an interval is a point estimate. Corrections of 2026-12-29 and 2026-12-30 are included.
+
+## In vitro generalisation (v3a, v3b)
+
+| Result | Source |
+|---|---|
+| V2 on v3a test AUROC 0.813, V4 0.829 +- 0.009 (3 seeds). v3a has 62% of test proteins at >= 50% identity to training | `results/phase3b_summary.json`, `README.md` |
+| v3b (cluster split): 3% of test proteins at >= 50% identity by best local hit, but 86% have a hit at >= 30% with low coverage | `results/homology_audit/v3b_test_summary.json` |
+| Nearest-protein baseline on the old v3b probe 0.627 (protein bootstrap [0.57, 0.68], cluster interval 0.532 to 0.711 without pairing) | `results/knn_baseline/v3b_summary.json`, `results/cluster_bootstrap/v3b_probe_nn1_vs_prior.json` |
+| Frozen ESM-2 and RNA-FM bilinear head on v3b probe 0.531 +- 0.027 (ordinary labels), 0.559 +- 0.010 (cross-protein negatives), 3 seeds. Score files are on the VM | `README.md`, `EXPERIMENT_LOG.md` |
+
+## Probe shortcuts (2026-12-30)
+
+| Result | Source |
+|---|---|
+| Old probe: in-sample protein positive rate scores AUROC 0.593 (v3a) and 0.597 (v3b), RNA length match in `selex_rbns` 0.689 and 0.675 | `results/probe_controls/probe_controls.json` |
+| Probe v2: protein rate oracle 0.507, length match 0.500, 12,550 pairs (v3b) | `data/benchmarks/v3b_cross_neg_v2/cross_neg_probe/build_summary.json` |
+| Probe v2: nn1 0.651 (cluster interval 0.461 to 0.804), nn3 0.629 (0.501 to 0.744), RNA prior 0.500. nn1 minus prior +0.151 (-0.039 to +0.304) | `results/cluster_bootstrap/v3b_probe2_nn.json` |
+| Strata by the protein of each row are not RNA-neutral (prior 0.235 and 0.632). Strata by anchor protein keep the prior at 0.500 | `results/probe_v2/v3b_nn_anchor_strata.json` |
+
+## In vivo (eCLIP only, 2026-12-30)
+
+| Result | Source |
+|---|---|
+| Cluster split of 173 proteins: 133 / 16 / 24, test proteins 15 without hit, 1 below 30%, 5 at 30-50%, 3 at 50-70% identity | `data/benchmarks/eclip_invivo/build_summary.json` |
+| Genomic negatives: RNA prior 0.788, nn1 0.783. Negatives from other proteins: prior 0.501, nn1 0.527. Paired probe: prior 0.500, nn1 0.526 (0.499 to 0.556), nn3 0.536 (0.501 to 0.574) | `results/knn_baseline/eclip_invivo_summary.json`, `results/cluster_bootstrap/eclip_invivo_probe_nn.json` |
+| Older eCLIP benchmark: RNA-only k-mer LR 0.808 on genomic negatives, no tested model above 0.53 on cross-protein negatives | `EXPERIMENT_LOG.md` (2026-10-28) |
+
+| RNAInterAct (public archive) RNA-family-disjoint test: RNA composition 0.543, protein composition 0.502, protein positive rate in train 0.733 (0.670 to 0.799) | `results/rnainteract_baselines/summary.json` |
+
+## Other analyses
+
+| Result | Source |
+|---|---|
+| ESM-2 layer against RNAcompete profile similarity: Spearman 0.07-0.16, no layer above layer 0 with an interval excluding 0, uncorrected for 34 layers | `results/esm_layer_profile/layer_bootstrap.tsv` |
+| ENCODE protein map: RBP against TF AUROC 0.973 [0.948, 0.990] at layer 21, the best of 34 layers | `docs/ENCODE_MAP.md` |
+| PRA310 sequence-only baselines: nearest protein PCC 0.306 on benchmark folds (published frozen-embedding MLP 0.300) | `docs/AFFINITY_PRA310.md` |
+| Literature affinity ranking controls: RNA length pooled z 0.217 (permutation p 0.059), GC 0.155 (p 0.171), 6 groups and 52 rows | `results/affinity_rank_check/controls.json` |
+
+## Data packages and audits
+
+| Result | Source |
+|---|---|
+| `share_affinity/`: RBPZoo 176 experiments, Eukarya 244, ucRBP 667 (65 reproducible), 134 literature rows (100 numeric Kd) | `share_affinity/README.md`, `results/share_affinity_summary.json` |
+| KDBI-RP audit: 627 of 640 papers read, gold table 4,252 rows, confirmed without usable Kd 486, uncertain 4,605, high-throughput 166,454. Review of 2026-12-29 found 8 unverifiable rows, 110 rows with RNA outside ACGU, duplicates and implausible Kd in the gold table, not yet changed | `docs/KD_AUDIT_STATE.md`, `NEXT_STEPS.md` |
+| Phase 1: RBNS has 96 proteins (corrected from 52) | `results/phase1_summary.json` |

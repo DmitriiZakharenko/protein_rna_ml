@@ -1,0 +1,7 @@
+# Wiki log
+
+Newest entries at the bottom. One line per change, with the date.
+
+- 2026-12-30: Wiki created (index, vm, data-map, sources-thesis-data, results-index, decisions, people-and-requests, tasks) from the documents of the repository and the work of 2026-12-29 and 2026-12-30.
+- 2026-12-30: Public RNAInterAct archive found through the bioRxiv paper, downloaded and read. The thesis eCLIP table is not public.
+- 2026-12-30: Script 119 run on the public RNAInterAct archive, protein-memorisation shortcut 0.733 recorded in the log, results index and tasks.
