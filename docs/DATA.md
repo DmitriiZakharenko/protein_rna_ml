@@ -21,13 +21,13 @@ model has and has not been exposed to.
 | Rows in generalized pool | ~279,000 |
 | Positive rate | ~33% |
 | RNA lengths | 40 nt (fixed SELEX window) |
-| Protein lengths | 50–500 aa (constructs, not full-length) |
+| Protein lengths | 50-500 aa (constructs, not full-length) |
 | Negatives source | Sequences from final selection cycle with zero enrichment |
 | Phase 1 best val AUROC | 0.825 (XGBoost) |
 
 **Leakage risks**:
 - Constructs (e.g. `ESRP1-construct3`) are protein sub-domains, not full proteins.
-  Multiple constructs from the same protein can appear in the same split; the split
+  Multiple constructs from the same protein can appear in the same split. The split
   key is construct name, not gene name.
 - No homology clustering. Paralogs (RRM-domain family, hnRNP family) can be distributed
   across train and test.
@@ -62,7 +62,7 @@ max pooling handles it correctly. Any future k-mer feature work must address thi
 - RBM4 and RBM4B are confirmed paralogs that ended up in different splits.
   Their binding profiles are near-identical. Any model that sees RBM4 in training
   effectively "knows" RBM4B's binding specificity.
-- RBNS uses random sequences as negatives; these are simpler than HTR-SELEX negatives.
+- RBNS uses random sequences as negatives. These are simpler than HTR-SELEX negatives.
 
 **Negative quality**: Low. Negatives are randomly generated sequences, not sequences
 that were tested and confirmed to not bind. The model learns to distinguish
@@ -90,7 +90,7 @@ that were tested and confirmed to not bind. The model learns to distinguish
 
 | Property | Value |
 |----------|-------|
-| Reference | Van Nostrand et al., *Nature Methods* 2016; ENCODE |
+| Reference | Van Nostrand et al., *Nature Methods* 2016. ENCODE |
 | Type | In vivo (enhanced CLIP-seq) |
 | RBPs | 10 (downloaded: HNRNPC, TARDBP, FUS, RBFOX2, ELAVL1, QKI, HNRNPA1, IGF2BP1, SLBP, RBFOX1) |
 | Rows | ~26,362 (in generalized_v2 combined pool) |
@@ -126,7 +126,7 @@ Same negative quality as training (SELEX/RBNS pool negs + eCLIP flanking in trai
 ### 2.2 External Literature Dataset (`dataset_without_affinities.xlsx`)
 
 - 159 pairs, 96 proteins, manually curated from literature
-- 72% positive rate; 88% of proteins single-class (no per-protein AUROC on curated alone)
+- 72% positive rate. 88% of proteins single-class (no per-protein AUROC on curated alone)
 - 51% of the RNAs of the expanded external set exceed 60 nt (275 of 540, counted on 2026-12-29). The values 56% and 57% quoted earlier could not be reproduced, scored by window-max, which raises scores of long RNAs
 - V2 (v3a checkpoint): AUROC **0.763**, AUPRC 0.915 (random AUPRC baseline = 0.717)
 - These numbers are not comparable with SELEX or v3a test metrics (different RNA length, labels and negatives)
@@ -138,7 +138,7 @@ Built by `scripts/31_build_external_benchmark.py`:
 - Generated strategies per positive: `shuffle_uniform`, `shuffle_dinucleotide`, `cross_protein`, `cross_rna`
 - 21% positive rate → random AUPRC baseline = **0.211** (not 0.5)
 - V2 eval: AUROC 0.688, AUPRC 0.488, gain over random +0.28
-- **Diagnostic only** — generated negs are decoys, not experimentally validated non-binders
+- **Diagnostic only**, generated negs are decoys, not experimentally validated non-binders
 - Manifest: `data/external/external_benchmark_expanded_manifest.json`
 
 ### 2.4 External Dataset with Affinities (`dataset_with_affinities.xlsx`)
@@ -150,13 +150,13 @@ Built by `scripts/31_build_external_benchmark.py`:
 
 ---
 
-## 3. Negative Sampling — Current vs Recommended
+## 3. Negative Sampling, Current vs Recommended
 
 | Dataset | Current negatives | Quality | Recommended |
 |---------|------------------|---------|-------------|
 | HTR-SELEX | Non-enriched seqs from same pool | Medium | Dinucleotide-matched decoys from full library |
 | RBNS | Randomly generated sequences | Low | Dinucleotide + length-matched from same pool |
-| eCLIP | Flanking regions, GC-matched | High | Keep as-is; expand to more RBPs |
+| eCLIP | Flanking regions, GC-matched | High | Keep as-is. Expand to more RBPs |
 
 ### How to generate better SELEX/RBNS negatives
 
@@ -172,7 +172,7 @@ The same procedure for SELEX and RBNS is not implemented (the script name `15_ge
 
 ---
 
-## 4. Split Strategy — Current Limitations
+## 4. Split Strategy, Current Limitations
 
 ### 4.1 Protein-Aware (implemented)
 
@@ -185,7 +185,7 @@ Verified with assertion checks.
 
 Two proteins with more than 30% sequence identity can have similar binding specificities. The v2 and v3a splits are by protein name, so homologs can fall on both sides. The homology audit (`scripts/55`, MMseqs2) gives for the 55 v3a test proteins: no hit 6, 30-50% identity 15, 50-70% 14, 70-90% 13, >= 90% 7, so 62% have a training protein at >= 50% identity (examples: ESRP1-construct3 against ESRP1, RBM4 against RBM4B). Probe AUROC follows this identity (V4: 0.525 without hit, 0.884 at 70-90%). `generalized_v3b` (`scripts/58`) assigns whole protein clusters (40% identity at 50% coverage, or 70% identity at 10% coverage) to one split, and 3% of its 64 test proteins have a training protein at >= 50% identity. Details: `EXPERIMENT_LOG.md` (2026-10-29) and `docs/METHODS.md` section 3.4. Not implemented: an MMseqs2 audit of the 24 `generalized_v2` test proteins, and a threshold of 30% (it joins all RRM proteins into one cluster).
 
-### 4.3 RNA-Aware (NOT implemented — required for fair comparison to ZHMolGraph)
+### 4.3 RNA-Aware (NOT implemented, required for fair comparison to ZHMolGraph)
 
 ZHMolGraph holds out both unseen proteins AND unseen RNA sequences simultaneously.
 Our current split only holds out proteins. The same RNA sequences can appear in both
@@ -232,4 +232,4 @@ The `dataset_source` name in `data/generalized/` is legacy and should not be rep
 
 **Sanitization (`scripts/40`)**: audit-only by default. With `--apply` it writes `*.sanitized.tsv` (or a copy under `data/sanitized/`, or in place with `.bak`). `src/data/protein_sequence.py` strips a trailing `*`, removes embedded digits (for example residue numbers in RBM38) and other non-amino-acid characters, and rows whose sequence becomes empty are dropped. Scripts 38, 41, 51, 53 and `scripts/run_eclip_step1.sh` read `data/sanitized/generalized_v3a/`. Scripts 55, 58 and the Phase 3A training read `data/generalized_v3a/`. Row counts of the two copies were not compared here.
 
-**Upstream repositories**: the raw SELEX, RBNS and RNAcompete tables are produced by `htr_selex_analysis`, `htr_selex_prjeb47428`, `rbns_analysis` and `rnacompete_analysis`, which are separate git repositories (configs address them as `../<name>/`, next to this folder; in the present working copy they are inside the project folder). They are needed to rebuild the pools from scratch (see `docs/DATA_SOURCES_AND_DOWNLOADS.md`).
+**Upstream repositories**: the raw SELEX, RBNS and RNAcompete tables are produced by `htr_selex_analysis`, `htr_selex_prjeb47428`, `rbns_analysis` and `rnacompete_analysis`, which are separate git repositories (configs address them as `../<name>/`, next to this folder. In the present working copy they are inside the project folder). They are needed to rebuild the pools from scratch (see `docs/DATA_SOURCES_AND_DOWNLOADS.md`).

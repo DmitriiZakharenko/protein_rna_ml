@@ -11,7 +11,7 @@ record the path in `configs/cross_protocol.yaml`.
 
 ---
 
-## 1. Required for cross-protocol (complete 2026-09-01; in-vitro config)
+## 1. Required for cross-protocol (complete 2026-09-01. In-vitro config)
 
 | Asset | Role | Default path | How to obtain |
 |-------|------|--------------|---------------|
@@ -46,7 +46,7 @@ If any sibling clean TSV is `MISSING`, do **not** invent substitutes from `gener
 
 ---
 
-## 2. Table S1 — domain architectures (Sasse et al. 2025)
+## 2. Table S1, domain architectures (Sasse et al. 2025)
 
 **What it is**: Supplementary Table S1 from the RBPZoo / EuPRI RNAcompete paper
 (Sasse et al., *Nature Biotechnology* 2025). Columns used:
@@ -66,7 +66,7 @@ If any sibling clean TSV is `MISSING`, do **not** invent substitutes from `gener
 1. Open the Sasse et al. 2025 article page (Nature Biotechnology) and go to
    **Supplementary information**.
 2. Download **Supplementary Table 1** (often named `41587_2024_XXXX_MOESM*_ESM.xlsx`
-   or similar — verify the caption says construct / domain annotations for RNAcompete).
+   or similar, verify the caption says construct / domain annotations for RNAcompete).
 3. Save as:
 
 ```bash
@@ -110,7 +110,7 @@ Wired in `scripts/archive/37_annotate_protein_domains.py` (historical) (`TABLE_S
 
 ---
 
-## 2b. UniProt bulk TSV — SELEX/RBNS-only genes absent from Table S1
+## 2b. UniProt bulk TSV, SELEX/RBNS-only genes absent from Table S1
 
 **Why**: ~12 roster proteins appear in HTR-SELEX/RBNS but not in Sasse Table S1
 (RNAcompete constructs). Prefer **one downloaded TSV**, not ad-hoc per-gene API
@@ -153,7 +153,7 @@ Uses ENCODE API peak BEDs + Ensembl sequence fetch. Output: `data/eclip/{RBP}_ec
 and `data/eclip/eclip_all.tsv`.
 
 For **Skipper** reprocessing (later track): workflow is public
-(Boyle et al.; STAR Protocols 2024) — raw BAMs from ENCODE, not the pre-called
+(Boyle et al.. STAR Protocols 2024), raw BAMs from ENCODE, not the pre-called
 IDR peaks alone. Instructions will live in a future `SKIPPER_SETUP.md`.
 
 ---
@@ -189,7 +189,7 @@ RNA-only cross-protocol scripts do not read protein sequences.
 - [ ] `match_ambiguities.tsv` reviewed (construct reps, blocked synonyms)
 - [ ] Classifiers use exact `name_in_<protocol>` (script 34 policy)
 - [ ] Cached within-AUROC only from `*_model_comparison.tsv` **logistic_regression**
-      `test_auroc` — never RF `best_model` summaries
+      `test_auroc`, never RF `best_model` summaries
 - [ ] Transfer summary reports `exact_rna_overlap_fraction` (leakage diagnostic)
 - [ ] Protein QC report exists if citing V2/V3a protein-aware scores
 
@@ -197,10 +197,10 @@ RNA-only cross-protocol scripts do not read protein sequences.
 
 ## 6. Citation anchors
 
-- Ray et al., *Genome Res.* 2019 — HTR-SELEX PRJEB25907
-- Lambert et al., *Nature* 2020 — RBNS
-- Ray et al., *Nature* 2013 — RNAcompete eukarya
-- Sasse et al., *Nat. Biotechnol.* 2025 — RBPZoo / Table S1 domains
-- UniProt — reviewed human entries for SELEX/RBNS-only domain fill-in (§2b)
-- ENCODE eCLIP — Van Nostrand et al. / ENCODE portal peak files
-- Boyle et al., Skipper — *Cell Genomics* / STAR Protocols 2024 (future track)
+- Ray et al., *Genome Res.* 2019, HTR-SELEX PRJEB25907
+- Lambert et al., *Nature* 2020, RBNS
+- Ray et al., *Nature* 2013, RNAcompete eukarya
+- Sasse et al., *Nat. Biotechnol.* 2025, RBPZoo / Table S1 domains
+- UniProt, reviewed human entries for SELEX/RBNS-only domain fill-in (§2b)
+- ENCODE eCLIP, Van Nostrand et al. / ENCODE portal peak files
+- Boyle et al., Skipper, *Cell Genomics* / STAR Protocols 2024 (future track)

@@ -2,13 +2,13 @@
 
 > **Status (2026-11-26)**: sections 1-2 and 5-7 record the lessons of Phase 2 and the RNAcompete zero-shot diagnosis (2026-05). Sections 3, 4, 6 and 8 were updated on 2026-11-26 to the state after the homology audit and v3b. Current results: `README.md` and `EXPERIMENT_LOG.md`. Current plan: `NEXT_STEPS.md`.
 
-**Project**: Protein–RNA Binding Prediction
+**Project**: Protein-RNA Binding Prediction
 **Last updated**: 2026-11-26
-**Current best in-distribution model**: V4 concat_bi on `generalized_v3a` — test AUROC=**0.829 ± 0.009** AUPRC=**0.732 ± 0.011** (3 seeds, P100)
+**Current best in-distribution model**: V4 concat_bi on `generalized_v3a`, test AUROC=**0.829 ± 0.009** AUPRC=**0.732 ± 0.011** (3 seeds, P100)
 **V2 anchor on v3a**: test AUROC=**0.813** AUPRC=**0.713** (single seed)
 **Phase 2 baseline (v2 data)**: test AUROC=0.690 AUPRC=0.580 (169 proteins)
-**Cross-protocol transfer (k=4 LR, in-vitro)**: mean AUROC **0.791** vs within **0.974** — see `results/phase3b_summary.json`
-**Benchmark target**: ZHMolGraph — AUROC=0.798 AUPRC=0.820 (hard split, unseen proteins AND RNAs).
+**Cross-protocol transfer (k=4 LR, in-vitro)**: mean AUROC **0.791** vs within **0.974**, see `results/phase3b_summary.json`
+**Benchmark target**: ZHMolGraph, AUROC=0.798 AUPRC=0.820 (hard split, unseen proteins AND RNAs).
 **Note on comparability**: our protein-disjoint test is not equivalent to ZHMolGraph's hard split.
 
 ---
@@ -19,15 +19,15 @@
 
 | Model | Test AUROC | Test AUPRC | vs V2 |
 |-------|-----------|------------|-------|
-| V2 CNN (one-hot) | **0.690** | **0.580** | — |
+| V2 CNN (one-hot) | **0.690** | **0.580** | n/a |
 | V3c ESM-2 residue CNN | 0.685 | 0.595 | −0.005 |
 | V3b CNN + ESM-2 mean-pool | 0.666 | 0.568 | −0.024 |
 | V3 ESM-2 mean-pool only | 0.634 | 0.547 | −0.056 |
 
 This is not evidence that ESM-2 is uninformative. It is evidence that:
-(a) frozen mean-pooling over all residues dilutes binding-domain signal;
+(a) frozen mean-pooling over all residues dilutes binding-domain signal.
 (b) residue-level Conv1D on frozen ESM-2 partially recovers positional selectivity
-    but does not yet beat one-hot sequence convolution on 169 proteins;
+    but does not yet beat one-hot sequence convolution on 169 proteins.
 (c) the gains from ESM-2 (motif-poor proteins: UNK +0.25, TAF15 +0.06) are real
     but outweighed by losses on motif-rich proteins (PUM2 −0.25, LARP7 −0.20).
 
@@ -35,7 +35,7 @@ This is not evidence that ESM-2 is uninformative. It is evidence that:
 
 ### 1.2 Validation-test gap (systematic, causes not separated)
 
-All models show val AUROC ≈ test AUROC + 0.05–0.08 (clean runs). The gap is present in all models.
+All models show val AUROC ≈ test AUROC + 0.05-0.08 (clean runs). The gap is present in all models.
 Root causes not yet analyzed:
 - HTR-SELEX vs RBNS distribution shift (RNA length, selection protocol)
 - Protein family imbalance between val and test splits (not verified)
@@ -55,7 +55,7 @@ restricted to training only and represent a small fraction of the data (4% = 26k
 
 ## 2. Bugs Fixed 2026-05-13 (All Checkpoints Retrained)
 
-### Bug 1 — Double class-weighting (CRITICAL)
+### Bug 1, Double class-weighting (CRITICAL)
 **Scripts affected**: 06, 08, 09, 10
 **Description**: `WeightedRandomSampler` (creates ~50/50 batches) was used simultaneously
 with `BCEWithLogitsLoss(pos_weight=n_neg/n_pos ≈ 2.0)`. Combined effect: each positive
@@ -67,7 +67,7 @@ off-calibration, non-reproducible gradients.
 **Status**: Fixed and retrained. All checkpoints (V2, V3, V3b, V3c) regenerated. Numbers in
 this document and all result JSONs reflect the clean runs.
 
-### Bug 2 — Per-protein dataset column always "unknown" (HIGH)
+### Bug 2, Per-protein dataset column always "unknown" (HIGH)
 **Script affected**: 06_train_generalized_v2.py
 **Description**: Per-protein results in v2_cnn_results.json show `"dataset": "unknown"`
 for all proteins. The column is `dataset_source` in `data/generalized/` splits
@@ -75,12 +75,12 @@ but `dataset` in `data/generalized_v2/` splits. The script read the wrong column
 **Fix**: Column normalization added at load time.
 **Status**: Fix applied. Re-run script 06 to get correctly labelled breakdowns.
 
-### Bug 3 — Broken pipeline runner (MEDIUM)
+### Bug 3, Broken pipeline runner (MEDIUM)
 **File**: `scripts/archive/run_pipeline.sh` (moved from the repository root)
 **Description**: `phase1_htr()` called `scripts/02b_train_htr_selex_validation.py`, now archived in `scripts/archive/`.
 **Fix**: Corrected to `scripts/02_train_validation_model.py --config configs/htr_selex_validation.yaml`.
 
-### Bug 4 — Missing dependencies (HIGH)
+### Bug 4, Missing dependencies (HIGH)
 **File**: requirements.txt
 **Description**: `transformers`, `sentencepiece`, `openpyxl` were not listed.
 All ESM-2 scripts and the external evaluation script would fail on a fresh install.
@@ -109,7 +109,7 @@ All ESM-2 scripts and the external evaluation script would fail on a fresh insta
 
 ---
 
-## 5. External Validation — Correct Interpretation
+## 5. External Validation, Correct Interpretation
 
 V2 CNN (v3a checkpoint) evaluated on literature Excel + expanded TSV from `scripts/31`.
 
@@ -117,7 +117,7 @@ V2 CNN (v3a checkpoint) evaluated on literature Excel + expanded TSV from `scrip
 
 | Number | What it means |
 |--------|--------------|
-| AUROC = **0.763** | 114 pos / 45 neg; primary qualitative OOD check |
+| AUROC = **0.763** | 114 pos / 45 neg. Primary qualitative OOD check |
 | AUPRC = 0.915 | Positive rate = 72%. Random baseline = **0.717**. Gain = +0.20 |
 | 88% single-class proteins | Per-protein AUROC mostly undefined on curated set alone |
 | 51% of the RNAs of the expanded set > 60 nt | Window-max scoring inflates scores for long RNAs |
@@ -128,9 +128,9 @@ V2 CNN (v3a checkpoint) evaluated on literature Excel + expanded TSV from `scrip
 |--------|--------------|
 | AUROC = 0.688 | 114 pos + 426 neg (381 generated + 45 curated neg) |
 | AUPRC = 0.488 | Positive rate = **21%**. Random baseline = **0.211**. Gain = **+0.28** |
-| 0.488 and 0.915 are not comparable | Different class balance; the gain over random is compared or use stratified `curated_pos_vs_generated_neg` |
+| 0.488 and 0.915 are not comparable | Different class balance. The gain over random is compared or use stratified `curated_pos_vs_generated_neg` |
 
-**Valid use**: sanity check on literature pairs; diagnostic decoy rejection (shuffle / cross-pair).  
+**Valid use**: sanity check on literature pairs. Diagnostic decoy rejection (shuffle / cross-pair).  
 **Invalid use**: numeric comparison to SELEX test AUROC (0.813) or ZHMolGraph without caveats.
 
 ---
@@ -149,7 +149,7 @@ Candidate framings in `NEXT_STEPS.md`: a benchmark and audit contribution (homol
 
 ---
 
-## 7. RNAcompete Zero-Shot Results — Diagnosis (2026-05-13)
+## 7. RNAcompete Zero-Shot Results, Diagnosis (2026-05-13)
 
 ### 7.1 Results
 
@@ -170,12 +170,12 @@ This is **not primarily a bug problem**. The double class-weighting bug affects 
 and absolute AUROC, but not the fundamental capacity to generalize. The root causes are:
 
 1. **Training set too small**: 169 unique proteins cannot cover the motif space of all RBPs.
-   The 0.08 gap between seen/unseen proteins shows minimal memorization — the model is not
+   The 0.08 gap between seen/unseen proteins shows minimal memorization, the model is not
    overfitting to protein identity, it just lacks generalizable signal.
 
 2. **Assay and RNA length distribution mismatch**: V2 was trained on HTR-SELEX sequences
-   (30–60 nt enriched) and evaluated on RNAcompete probes (35–41 nt synthetic covering all
-   7-mers). These are different distributions; the CNN's learned motif filters may be tuned
+   (30-60 nt enriched) and evaluated on RNAcompete probes (35-41 nt synthetic covering all
+   7-mers). These are different distributions. The CNN's learned motif filters may be tuned
    to the specific frequency spectrum of SELEX-enriched sequences.
 
 3. **No organism-invariant features**: organisms like Leishmania (0.534) and C. elegans (0.597)
@@ -183,7 +183,7 @@ and absolute AUROC, but not the fundamental capacity to generalize. The root cau
    over these differences.
 
 4. **Architecture ceiling**: one-hot CNN with global max pooling is the right inductive bias
-   for motif detection but has no interaction layer — it scores protein and RNA independently
+   for motif detection but has no interaction layer, it scores protein and RNA independently
    and combines them only in the MLP head. This limits the model to protein-specific and
    RNA-specific features rather than joint interaction features.
 
@@ -191,19 +191,19 @@ and absolute AUROC, but not the fundamental capacity to generalize. The root cau
 
 In order of expected impact:
 
-1. **More diverse training proteins** — adding RNAcompete to training (with homology-aware
+1. **More diverse training proteins**, adding RNAcompete to training (with homology-aware
    split to exclude proteins appearing in the test set) would provide 1,087 proteins spanning
    26 organisms. This is the highest-leverage intervention.
 
-2. **Interaction layer** — bilinear product or cross-attention between RNA and protein
+2. **Interaction layer**, bilinear product or cross-attention between RNA and protein
    representations forces the model to learn joint features that may generalize better
    than independent branch representations combined only at the head.
 
-3. **Fine-tuned protein encoder** — LoRA fine-tuned ESM-2 on the training proteins may
+3. **Fine-tuned protein encoder**, LoRA fine-tuned ESM-2 on the training proteins may
    learn binding-domain-specific representations that transfer to unseen proteins in the
-   same family. Frozen ESM-2 failed; fine-tuned may not.
+   same family. Frozen ESM-2 failed. Fine-tuned may not.
 
-4. **RNA structural features** — RNAcompete probes are short enough for RNAfold;
+4. **RNA structural features**, RNAcompete probes are short enough for RNAfold.
    adding MFE/accessibility features may help the model generalize beyond
    sequence-level motifs.
 
