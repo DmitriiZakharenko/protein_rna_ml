@@ -1,0 +1,93 @@
+{
+ "v3a": {
+  "all": {
+   "rows": 79996,
+   "proteins": 55,
+   "protein_rate_oracle": 0.5926959018584461,
+   "rna_length": 0.5,
+   "rna_rate_oracle": 0.5
+  },
+  "by_source": {
+   "rnacompete_eukarya": {
+    "rows": 25772,
+    "proteins": 21,
+    "protein_rate_oracle": 0.5648962189449191,
+    "rna_length": 0.5,
+    "rna_rate_oracle": 0.5
+   },
+   "rnacompete_rbpzoo": {
+    "rows": 20510,
+    "proteins": 17,
+    "protein_rate_oracle": 0.5817038078962089,
+    "rna_length": 0.5,
+    "rna_rate_oracle": 0.5
+   },
+   "rnacompete_ucrbp": {
+    "rows": 7132,
+    "proteins": 3,
+    "protein_rate_oracle": 0.6374504221177828,
+    "rna_length": 0.5,
+    "rna_rate_oracle": 0.5
+   },
+   "selex_rbns": {
+    "rows": 26582,
+    "proteins": 24,
+    "protein_rate_oracle": 0.6076420248841271,
+    "rna_length": 0.5,
+    "rna_rate_oracle": 0.5
+   }
+  },
+  "selex_rbns_length_match": {
+   "auroc": 0.6885110224964262,
+   "share_positives_with_other_length": 0.17673613723572346,
+   "share_negatives_with_other_length": 0.5537581822285758,
+   "lengths": {
+    "40": 13004,
+    "20": 12786,
+    "26": 792
+   }
+  }
+ },
+ "v3b": {
+  "all": {
+   "rows": 77396,
+   "proteins": 63,
+   "protein_rate_oracle": 0.5968488544460286,
+   "rna_length": 0.5,
+   "rna_rate_oracle": 0.5
+  },
+  "by_source": {
+   "rnacompete_eukarya": {
+    "rows": 26084,
+    "proteins": 24,
+    "protein_rate_oracle": 0.5816284040842321,
+    "rna_length": 0.5,
+    "rna_rate_oracle": 0.5
+   },
+   "rnacompete_rbpzoo": {
+    "rows": 29652,
+    "proteins": 28,
+    "protein_rate_oracle": 0.6043222042085057,
+    "rna_length": 0.5,
+    "rna_rate_oracle": 0.5
+   },
+   "selex_rbns": {
+    "rows": 21660,
+    "proteins": 21,
+    "protein_rate_oracle": 0.6112727291329358,
+    "rna_length": 0.5,
+    "rna_rate_oracle": 0.5
+   }
+  },
+  "selex_rbns_length_match": {
+   "auroc": 0.6750692520775623,
+   "share_positives_with_other_length": 0.1787626962142198,
+   "share_negatives_with_other_length": 0.5289012003693444,
+   "lengths": {
+    "40": 12374,
+    "20": 8486,
+    "26": 800
+   }
+  }
+ }
+}

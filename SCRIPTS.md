@@ -270,6 +270,8 @@ The chain, its order and the directory `data/external/kd_audit/` are described i
 | scripts/108_apply_gold_corrections.py | KDBI-RP audit | explicit corrections of the second independent reading | verification_gold/ | gold_fixes_log.tsv, gold_promoted.tsv | after 95, before 105 | core | python3 scripts/108_apply_gold_corrections.py |
 | scripts/log_entry.py | KDBI-RP audit | appends one dated line to docs/KD_AUDIT_LOG.md | text | docs/KD_AUDIT_LOG.md | manual | core | python3 scripts/log_entry.py "text" |
 
+| scripts/109_probe_shortcut_controls.py | probe audit | in-sample protein-rate, RNA-length and RNA-rate scores and the length-match score of `selex_rbns` on the v3a and v3b cross-protein probes | data/benchmarks/{v3a,v3b}_cross_neg/cross_neg_probe/test.tsv | results/probe_controls/probe_controls.json | after 53 | core | `python3 -I scripts/109_probe_shortcut_controls.py` |
+
 ## src/ modules
 
 | module | imported by | status |
