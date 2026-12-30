@@ -7,7 +7,7 @@ Input:  protein amino acid sequence + RNA nucleotide sequence
 Output: binding probability in [0, 1]
 ```
 
-Run history with hypotheses, decision rules and results: [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md). Script map: [`SCRIPTS.md`](SCRIPTS.md). VM commands: [`docs/VM_RUNBOOK.md`](docs/VM_RUNBOOK.md). Plan and open checks: [`NEXT_STEPS.md`](NEXT_STEPS.md). File inventory: [`INVENTORY.md`](INVENTORY.md). Metrics up to Phase 3B: [`results/phase3b_summary.json`](results/phase3b_summary.json).
+Run history with hypotheses, decision rules and results: [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md). Script map: [`SCRIPTS.md`](SCRIPTS.md). VM commands: [`docs/VM_RUNBOOK.md`](docs/VM_RUNBOOK.md). Plan and open checks: [`NEXT_STEPS.md`](NEXT_STEPS.md). Hypothesis tests with protocol, decision rules and VM commands: [`docs/HYPOTHESIS_TESTS.md`](docs/HYPOTHESIS_TESTS.md). File inventory: [`INVENTORY.md`](INVENTORY.md). Metrics up to Phase 3B: [`results/phase3b_summary.json`](results/phase3b_summary.json).
 
 ---
 

@@ -1,6 +1,6 @@
 # Next steps (state of 2026-11-26)
 
-Context: results so far are in [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md) and summarised in [`README.md`](README.md). The plan below lists the measured starting points, the planned work with a stated gate per phase, and the open checks. Each gate is a result that can fail, and the outcome is recorded in the log either way.
+Tests of the ideas of the RPIembeddor2 notes, with the probe v2 and the cluster bootstrap as prerequisites, are specified in [`docs/HYPOTHESIS_TESTS.md`](docs/HYPOTHESIS_TESTS.md). Context: results so far are in [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md) and summarised in [`README.md`](README.md). The plan below lists the measured starting points, the planned work with a stated gate per phase, and the open checks. Each gate is a result that can fail, and the outcome is recorded in the log either way.
 
 ## Measured starting points
 

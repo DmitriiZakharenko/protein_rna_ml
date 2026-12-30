@@ -1,0 +1,60 @@
+{
+ "n_groups": 6,
+ "n_rows": 52,
+ "groups": [
+  {
+   "name": "FASTK\u0394N1-75 | MST (microscale thermophoresis)",
+   "rows": 25
+  },
+  {
+   "name": "RBM15 (RRM123) | Filter Dot Blot Assay",
+   "rows": 8
+  },
+  {
+   "name": "IGF2BP3 | EMSA",
+   "rows": 7
+  },
+  {
+   "name": "ZBP1 (KH4 domain) | ITC",
+   "rows": 4
+  },
+  {
+   "name": "ZBP1 (KH3 domain) | ITC",
+   "rows": 4
+  },
+  {
+   "name": "IGF2BP1 | EMSA",
+   "rows": 4
+  }
+ ],
+ "scorers": {
+  "rna_length": {
+   "pooled_z": 0.21666280420112732,
+   "share_groups_rho_positive": 0.3333333333333333,
+   "rho_per_group": [
+    0.3257992414359454,
+    -0.09883324222148017,
+    0.0,
+    0.0,
+    0.0,
+    0.39999999999999997
+   ],
+   "perm_p_one_sided": 0.058941058941058944,
+   "null_halfwidth_95": 0.3089035427365983
+  },
+  "rna_gc": {
+   "pooled_z": 0.15543812495715711,
+   "share_groups_rho_positive": 0.6666666666666666,
+   "rho_per_group": [
+    0.19453006065765424,
+    -0.09523809523809526,
+    0.3162277660168379,
+    0.21081851067789195,
+    0.316227766016838,
+    -0.39999999999999997
+   ],
+   "perm_p_one_sided": 0.17082917082917082,
+   "null_halfwidth_95": 0.34726498593146277
+  }
+ }
+}

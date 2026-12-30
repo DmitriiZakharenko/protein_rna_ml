@@ -1,0 +1,52 @@
+{
+ "n_rows": 77396,
+ "n_proteins": 63,
+ "n_clusters": 35,
+ "scorers": {
+  "nn1": {
+   "auroc": 0.6271428391075072,
+   "cluster_ci": [
+    0.532147455617585,
+    0.7105835670297784
+   ],
+   "protein_ci": [
+    0.5657798807943495,
+    0.688983119234444
+   ],
+   "width_ratio_cluster_over_protein": 1.448306989908832
+  },
+  "prior": {
+   "auroc": 0.5,
+   "cluster_ci": [
+    0.45409734304737726,
+    0.5665393410388803
+   ],
+   "protein_ci": [
+    0.45724088402119967,
+    0.5375074542642809
+   ],
+   "width_ratio_cluster_over_protein": 1.4008571395411675
+  }
+ },
+ "pairs": {
+  "nn1_minus_prior": {
+   "difference": 0.12714283910750723,
+   "cluster_ci": [
+    -0.006181104149194139,
+    0.2279910786215798
+   ],
+   "cluster_p_le_0": 0.043333333333333335,
+   "protein_ci": [
+    0.051826503031723675,
+    0.20166878008292474
+   ],
+   "protein_p_le_0": 0.0033333333333333335,
+   "decision": "no difference claimed"
+  }
+ },
+ "name": "v3b_probe_nn1_vs_prior",
+ "n_boot": 300,
+ "seed": 42,
+ "scores": "results/knn_baseline/v3b_probe_scores.tsv.gz",
+ "map": "results/v3b/protein_split_map.tsv"
+}
