@@ -5,6 +5,7 @@ Reads whatever exists of
   results/probe_controls/probe_controls.json          (109)
   data/benchmarks/*_cross_neg_v2/cross_neg_probe/build_summary.json   (110)
   results/cluster_bootstrap/*.json                    (111)
+  data/benchmarks/eclip_invivo/build_summary.json     (118)
   results/embedding_perturbation/summary.json         (112)
   results/probe_v2/*_anchor_strata.json               (114)
   results/affinity_rank_check/*.json                  (116)
@@ -70,6 +71,15 @@ def main():
             L.append(f"| {st} | {v['rows']} | {v['pairs']} | " + " | ".join(f(v[n]) for n in names) + " |")
         L.append("")
     if not fs:
+        L.append("not run")
+    L += ["", "## P5 In vivo track, eCLIP only (script 118)", ""]
+    s = load(ROOT / "data/benchmarks/eclip_invivo/build_summary.json")
+    if s:
+        pr = s["probe"]
+        L += [f"Proteins {s['proteins']}, clusters {s['clusters']}, test identity bins {s['test_identity_bins']}, rows before and after the RNA filter {s['rows_before_rna_filter']} and {s['rows_after_rna_filter']}.", "",
+              "| probe pairs | proteins | protein rate oracle | RNA length | gate |", "|---|---|---|---|---|",
+              f"| {pr['pairs']} | {pr['proteins']} | {f(pr['protein_rate_oracle'])} | {f(pr['rna_length'])} | {'passed' if s.get('gate_passed') else 'failed'} |"]
+    else:
         L.append("not run")
     L += ["", "## E1 Embedding displacement by domain substitutions (script 112)", ""]
     s = load(ROOT / "results/embedding_perturbation/summary.json")

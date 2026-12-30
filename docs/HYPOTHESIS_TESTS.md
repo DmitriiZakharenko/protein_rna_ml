@@ -1,6 +1,6 @@
 # Hypothesis tests derived from the RPIembeddor2 notes
 
-Date: 2026-12-30. Source: the working notes `RPIembeddor2.docx` (tasks, next steps and ideas, methods to compare, embedding usability study, model architecture). Every idea is mapped to what the project already holds, and each open idea has a test with data, controls, metric, decision rule, script and place of execution. Decision rules are written here before the runs. Results are collected by `scripts/117_collect_hypothesis_results.py` into `results/hypothesis_tests_report.md` and are entered in `EXPERIMENT_LOG.md` with their date.
+Date: 2026-12-30. Sources: the working notes `RPIembeddor2.docx` (tasks, next steps and ideas, methods to compare, embedding usability study, model architecture) and the thesis behind them (`data/external/rpiembeddor2/master_thesis_print_version.pdf`, evaluation of foundation-model embeddings on RNAInterAct and eCLIP). Every idea is mapped to what the project already holds, and each open idea has a test with data, controls, metric, decision rule, script and place of execution. Decision rules are written here before the runs. Results are collected by `scripts/117_collect_hypothesis_results.py` into `results/hypothesis_tests_report.md` and are entered in `EXPERIMENT_LOG.md` with their date.
 
 Verified means that the script ran and the numbers come from a result file. Not verified means that the command was read in the code but not executed. Items that need a file or a decision of someone else are listed in section 7.
 
@@ -12,6 +12,7 @@ Verified means that the script ran and the numbers come from a result file. Not 
 | P2 | (prerequisite) rebuilt probe | Built for v3a and v3b, gate passed | `scripts/110` | local, done |
 | P3 | (prerequisite) intervals that respect clusters | Implemented, applied to the nearest-protein baseline | `scripts/111` | local, done |
 | P4 | (prerequisite) strata that keep the RNA prior at 0.5 | Implemented, applied | `scripts/114` | local, done |
+| P5 | (prerequisite) stand-alone in vivo track (eCLIP only) with cluster split, thesis-style negatives and a paired probe | Built and gated | `scripts/118`, section 2b | local, done |
 | H1 | cap eCLIP at 5000 positives and 5000 negatives per dataset, train on more eCLIP datasets | Not tested | section 4.1 | VM |
 | H2 | single model against protein-specific CNN baselines on eCLIP | RNA-only per-protein models exist (`scripts/25`, `52`), CNN per protein does not | section 4.2 | VM |
 | H3 | mean-pooled FM embeddings, concatenated, MLP or TabPFN | MLP heads done (`scripts/67`), TabPFN not | section 4.3 | VM |
@@ -45,6 +46,21 @@ Verified means that the script ran and the numbers come from a result file. Not 
 6. Hyper-parameters are chosen on validation data. The test sets are read once per configuration and every configuration is listed.
 7. Each test has a decision rule in this file. A result that does not meet it is recorded as not supported.
 
+## 2b. Two tracks: in vitro and in vivo
+
+The ideas of the notes were so far checked on in vitro data only (RBPZoo, Eukarya, ucRBP, HTR-SELEX, RBNS). Every test below is therefore defined for two tracks that are evaluated separately and never pooled.
+
+| | Track V (in vitro) | Track E (in vivo, eCLIP only) |
+|---|---|---|
+| Data | v3b (cluster split), probe v2 (`scripts/110`) | `data/benchmarks/skipper_eclip/fixlen_151_all.tsv` (173 proteins, 101,012 rows, K562, HepG2 and adrenal gland), rebuilt by `scripts/118` into `data/benchmarks/eclip_invivo/` |
+| Training data | in vitro rows (eCLIP rows only in H1) | eCLIP rows only, no in vitro rows |
+| Split | protein clusters (MMseqs2, script 58) | protein clusters (same rule), plus removal of test and validation RNAs that occur in train (exact string), so the test is protein-cluster and RNA disjoint |
+| Negatives | measured or absent pairs of the same RNA (probe), labelled negatives in the standard test | genomic flanks (peak-likeness), positives of other proteins (thesis style), and the paired probe with a partner protein of the same cell line |
+| Shortcut controls | protein rate oracle, RNA length, length match (`scripts/109`, `110`) | protein rate oracle, RNA length (`scripts/118`), RNA-only k-mer models, GC-matched subset (`scripts/51`) |
+| Strata | anchor protein (`scripts/114`) | anchor protein and cell line (`scripts/114` reads `protein_identity.tsv` of the eCLIP track) |
+
+Reference from the thesis (RPIembeddor, 173 proteins, 1,472,694 pairs of 151 nt, negatives are positives of other proteins). Protein-disjoint split (121 / 25 / 27 proteins): CNN 0.589, logistic regression 0.606, MLP 0.703 AUROC, RPIembeddor 0.60 to 0.72 depending on the pair of foundation models (best ESM-2 with LAMAR 0.720 +- 0.020). RNA-disjoint split (all proteins in every split): CNN 0.820, MLP 0.912, RPIembeddor 0.89 to 0.95, one-hot encoding of both molecules 0.833. RNA-only one-hot CNN: 0.906 on randomly generated negatives (first 8 proteins), mean 0.873 over 173 per-protein models with the new negatives. These values are the targets that the eCLIP track reproduces and checks for shortcuts. The project table has 50,506 positives against 736,347 in the thesis, the reason for the factor 15 is not documented here (section 7).
+
 ## 3. Results obtained so far (verified, local)
 
 **P1, shortcuts in the old probe (script 109, `results/probe_controls/`).** The in-sample positive rate of the protein scores AUROC 0.593 on the v3a probe and 0.597 on the v3b probe without any model. In `selex_rbns` the match of the RNA length with the most frequent positive length of the protein scores 0.689 and 0.675, because HTR-SELEX (40 nt) and RBNS (20 nt) are pooled. RNA length and RNA rate score 0.500.
@@ -53,7 +69,21 @@ Verified means that the script ran and the numbers come from a result file. Not 
 
 **P3 and P4, nearest-protein baseline on probe v2 (scripts 59, 111, 114).** AUROC of nn1 0.651 and of nn3 0.629, RNA prior 0.500. The cluster-bootstrap interval of nn1 is 0.461 to 0.804 (35 clusters), the interval of nn1 minus prior is -0.039 to +0.304, and of nn3 minus prior +0.001 to +0.244. On the old v3b probe the interval of nn1 was 0.532 to 0.711 with the row-protein clusters, and its difference to the prior was -0.006 to +0.228. The old probe has no pair identifiers, so that interval is not paired and is given only for comparison. By anchor stratum nn1 scores 0.654 (30-50% identity, 10,558 pairs), 0.615 (below 30%), 0.608 (no hit) and 0.614 (50-70%, 171 pairs), and the RNA prior scores 0.500 in every stratum. With strata by the protein of each row, the prior scores 0.235 and 0.632 in two strata, which shows that the earlier identity-bin tables are not RNA-neutral.
 
-Consequences. The claim that the nearest-protein baseline separates from the RNA prior on the probe is supported only for nn3 and only at the edge of the interval (+0.001). The earlier per-bin statements (for example V4 at 0.525 without a hit) use strata by the protein of each row, where the RNA prior is not 0.5, so they are to be re-measured with anchor strata on probe v2 (section 5, block C).
+**P5, in vivo track (script 118, Track E).** The eCLIP table (173 proteins) is split by protein clusters into 133 training, 16 validation and 24 test proteins (22 test clusters). Test and validation RNAs that occur in train were removed (test 15,338 to 14,884 rows, validation 10,506 to 10,227). Best identity of the 24 test proteins to the training proteins: 15 without hit, 1 below 30%, 5 at 30-50%, 3 at 50-70%, none above 70% (the name-based split of the older eCLIP benchmark had 5 of 24 at 90% or more). The paired probe has 7,143 pairs, 24 proteins, protein rate oracle 0.502 and RNA length 0.500, gate passed. All probe negatives are absent pairs, because eCLIP has no measured non-binder for the same RNA.
+
+Baselines of script 59 on the eCLIP track (24 test proteins, protein bootstrap 95% intervals in brackets):
+
+| negatives | RNA prior | nn1 | nn3 |
+|---|---|---|---|
+| genomic flanks (14,884 rows) | 0.788 [0.747, 0.828] | 0.783 [0.739, 0.818] | 0.791 [0.745, 0.834] |
+| positives of other proteins, within split (14,966 rows) | 0.501 [0.432, 0.565] | 0.527 [0.467, 0.592] | 0.539 [0.467, 0.625] |
+| paired probe (14,286 rows) | 0.500 | 0.526 [0.451, 0.591] | 0.536 [0.438, 0.603] |
+
+On the probe the cluster-bootstrap interval (anchor clusters, 500 resamples) is 0.499 to 0.556 for nn1 and 0.501 to 0.574 for nn3. The difference of nn1 to the prior is +0.026 (-0.001 to +0.056) and of nn3 +0.036 (+0.001 to +0.074). By anchor stratum nn1 scores 0.611 (30-50%, 1,954 pairs), 0.510 (50-70%, 973 pairs), 0.556 (below 30%, 188 pairs) and 0.492 (no hit, 4,028 pairs).
+
+Consequences. With genomic negatives an RNA-only model reaches 0.79 and the nearest protein adds nothing (0.78 to 0.79), so this benchmark measures peak-likeness, in line with the earlier result (0.808) and with the 0.906 of the thesis on random negatives. With negatives that are positives of other proteins, built inside one split, the RNA prior is 0.501 and not 0.435 as in the older `cross_protein_neg` split (negatives drawn across splits). Nearest-protein transfer in vivo is close to chance on both protein-paired tests, in contrast to the in vitro probe (0.651). The thesis result of 0.59 to 0.72 on its protein-disjoint split is therefore not reproduced by a model without protein-specific information, which is the expected control level.
+
+Consequences for the in vitro track. The claim that the nearest-protein baseline separates from the RNA prior on the probe is supported only for nn3 and only at the edge of the interval (+0.001). The earlier per-bin statements (for example V4 at 0.525 without a hit) use strata by the protein of each row, where the RNA prior is not 0.5, so they are to be re-measured with anchor strata on probe v2 (section 5, block C).
 
 ## 4. Test specifications
 
@@ -163,6 +193,38 @@ Design: for RNAcompete experiments with the same RNA probes, a pairwise loss in 
 Decision: the model learns protein-dependent preferences if the Spearman correlation of score differences with Z-score differences between proteins of one family exceeds that of the nearest-protein baseline on held-out clusters.
 Limits: new loss and sampling code, not written.
 
+### 4b. In vivo variants (Track E) of every test
+
+Each line states what changes in the eCLIP track. Everything not named is the same as in section 4. The thesis claim that the protein-disjoint eCLIP split "does not work well" is tested here as a hypothesis (T2).
+
+| ID | Track E design | Extra control or decision |
+|---|---|---|
+| T1 | RNA-only models on the three negative types of the eCLIP track: joint k-mer logistic regression, protein-independent prior of script 59, per-protein one-hot CNN | Shortcut present if the RNA-only AUROC on genomic negatives exceeds 0.7 (earlier work: 0.808, thesis: 0.906 on random negatives). Cross-protein negatives must give at most 0.5 (earlier 0.435, built in), the paired probe exactly 0.5 |
+| T2 | Protein-cluster against RNA-disjoint split with the same models: nearest-protein baseline, frozen bilinear head, MLP on pooled embeddings | The thesis gap (0.82 to 0.95 RNA-disjoint against 0.59 to 0.72 protein-disjoint) is reproduced if the RNA-disjoint minus protein-cluster difference of the same model exceeds 0.1 with a cluster-bootstrap interval that excludes 0 |
+| T3 | RNA encoder choice (RNA-FM, LAMAR, one-hot, 1 to 3-mer) and protein encoder choice (ESM-2, ESM-C, composition) in the frozen head on the eCLIP probe | Thesis: ESM-2 best protein encoder, LAMAR best RNA encoder on eCLIP. Supported only if the paired difference to RNA-FM on the probe excludes 0. Needs LAMAR and ESM-C embeddings (not in the project) |
+| T4 | One-hot ablation of both molecules (thesis 0.833 against 0.92 to 0.94 on the RNA-disjoint split) repeated on the paired probe with the random-vector and composition controls of script 113 | If composition features reach the foundation-model AUROC on the RNA-disjoint split but not on the probe, the thesis gap comes from RNA or protein identity and not from interaction |
+| T5 | Unsupervised quality metrics of the thesis (IsoScore, RankMe, NESum, StableRank) of the embedding files against the AUROC of the same encoders on the probe | Spearman over encoders, n is small, reported as descriptive only |
+| H1 | In vivo track is the training set. Caps of 1,000, 5,000 and all positives per eCLIP dataset, cell-line-specific and pooled training | Cap accepted if the probe AUROC loses less than the seed standard deviation |
+| H2 | Native: per-protein models (script 52, one-hot CNN) against a single model on the protein-cluster test, seen proteins only for the per-protein models (RNA-disjoint) | Thesis per-protein CNN mean 0.873 (new negatives), project per-protein k-mer LR median 0.737 on cross-protein negatives |
+| H3 | Pooled-embedding MLP and TabPFN on the eCLIP track, thesis MLP baseline 0.703 (protein-disjoint) and 0.912 (RNA-disjoint) | Same rule as section 4.3 |
+| H4 | The thesis RNAInterAct table as second in vivo-like source and eCLIP as the first, both directions | Needs the RNAInterAct files, see section 7 |
+| H5 | NePS Hyperband (as in the thesis) or random search on the eCLIP validation split, thesis did HPO only on RNAInterAct | Same rule as section 4.5 |
+| H6 | Fine-tuning RNA-FM on eCLIP windows with frozen ESM-2 | Control: RNA-only fine-tuned model (expected to rise on genomic negatives, invisible on the probe) |
+| H7 | Window lengths 101, 151 and 201 and variable length windows come from the Skipper peaks (`data/raw/eclip_skipper`) | Same rule as section 4.7 |
+| H8 | Label = cell line (K562, HepG2) instead of data source | Cell-line label useful if the probe AUROC rises within a cell line and not across cell lines |
+| H9 | Skipper `enrichment_l2or` of a peak as semi-quantitative readout: within one protein and cell line, Spearman of model score with enrichment on held-out RNAs | Controls: GC content, RNA length, RNA-only per-protein model. Only proteins with at least 200 peaks. The enrichment depends on expression, so ranks across proteins are not compared |
+| H10 | Script 113 embeddings on the eCLIP track | Same rule as section 4.10 |
+| H11 | Frozen LAMAR against RNA-FM on the eCLIP probe | Same gate as section 4.11, this is where the thesis found LAMAR best |
+| H12 | Pre-selection of eCLIP positives by the per-protein model (top 50 percent) | Same rule as section 4.12 |
+| H13 | `rank` and `rank_prot` heads trained on eCLIP positives only | Same rule as section 4.13 |
+| H14 | Attribution mass inside domains for the 173 eCLIP RBPs (domain table of Pfam hits to be built, script 80 stage `domains`) | Same rule as section 4.14 |
+| H15 | Matched-annotation negatives of Michael as fourth negative type | RNA-only AUROC should fall toward 0.5 while the per-protein model stays above 0.5 |
+| E1 | Add the 173 eCLIP proteins with RNA-binding domains to the table of script 112 | Run separately for the in vitro and the eCLIP proteins and report both, since constructs differ (full length in eCLIP, domain constructs in RBPZoo) |
+| E2, E3 | Protein-side tests, independent of the assay. The eCLIP proteins are added to the 1,051 ENCODE proteins already covered by script 88 | No new design |
+| A1 | Confidence evaluation (script 90) on the eCLIP probe, confidence from identity bin and cell line | Same rule as section 4.18 |
+| A3 | Ranking interpretation on eCLIP peaks: percentile against dinucleotide-shuffled windows and the sliding-window stage on a long transcript with known CLIP peaks (for example RBFOX2 targets) | Peaks should rank above their shuffles for the protein and not for an unrelated one |
+| A2, A4 | Not defined for eCLIP, A2 needs 3D complexes, A4 needs several proteins on the same RNA probes (RNAcompete) | |
+
 ## 5. Commands for the VM
 
 Variables as in `docs/VM_RUNBOOK.md` (`$SSH`, `$HOST`, `$VMDIR`). All commands run in `$VMDIR`, write only into new folders under `results/` and `data/benchmarks/`, and do not overwrite existing results. Not verified on the VM unless stated. The scripts passed `preflight_lint.py` with 0 errors.
@@ -241,6 +303,26 @@ python3 scripts/88_embedding_vs_similarity.py selftest
 # the Foldseek command and the table format are in the header of scripts/88 (--sim_tsv with columns a, b, score)
 ```
 
+**Block H, Track E (in vivo, eCLIP only)**
+```bash
+cd /vol/space/protein_rna_ml && git pull
+python3 -I scripts/118_build_eclip_invivo_track.py selftest
+python3 -I scripts/118_build_eclip_invivo_track.py --out_dir data/benchmarks/eclip_invivo     # needs data/benchmarks/skipper_eclip/fixlen_151_all.tsv on the VM
+python3 scripts/59_knn_protein_baseline.py --data_dir data/benchmarks/eclip_invivo/genomic \
+  --eval genomic=data/benchmarks/eclip_invivo/genomic/test.tsv --eval cross=data/benchmarks/eclip_invivo/cross_neg/test.tsv \
+  --eval probe=data/benchmarks/eclip_invivo/probe/cross_neg_probe/test.tsv \
+  --identity_tsv data/benchmarks/eclip_invivo/protein_identity.tsv --out_name eclip_invivo
+# embeddings of the eCLIP proteins and RNAs (script 66 reads the v3b tables, adapt --tsv and --out_dir, see its header), then frozen heads on the eCLIP track
+for s in 42 0 1; do
+  python3 scripts/67_frozen_embedding_baselines.py --head bilinear --train_mode xneg --seed $s \
+    --data_dir data/benchmarks/eclip_invivo/genomic --emb_dir data/embeddings_eclip_invivo \
+    --probe_tsv data/benchmarks/eclip_invivo/probe/cross_neg_probe/test.tsv \
+    --split_map data/benchmarks/eclip_invivo/protein_split_map.tsv \
+    --identity_tsv data/benchmarks/eclip_invivo/protein_identity.tsv --out_dir results/eclip_invivo_frozen/bilinear_xneg_s$s
+done
+```
+The call of script 67 on the eCLIP track was read in the code and not executed: its `--split_map` expects the column names of `results/v3b/protein_split_map.tsv` (`protein_name`, `cluster_id`, `split`, which `scripts/118` writes) and `--emb_dir` the files of script 66 for the eCLIP proteins and RNAs. Run `--help` first and check the first lines of the log.
+
 **Collect and report (local)**
 ```bash
 rsync -av $HOST:$VMDIR/results/{v3b_frozen_p2,v3b_ablation,embedding_perturbation,affinity_rank_check,cluster_bootstrap,probe_v2} results/ -e "$SSH"   # reads from the VM, writes into local results/
@@ -255,7 +337,8 @@ Each finished test gets an entry in `EXPERIMENT_LOG.md` with the heading of the 
 
 | Item | Needed, from whom |
 |---|---|
-| RNAinteract table and split of the RPIembeddor2 thesis (H4) | Max, or the repository `github.com/josgiort/RPIEmbeddor2.0`, target folder `data/external/rnainteract/` |
+| RNAInteract table and split of the RPIembeddor2 thesis (H4) | Max, or the repository `github.com/josgiort/RPIEmbeddor2.0`, target folder `data/external/rnainteract/` |
+| Full eCLIP table of the thesis (736,347 positives, 173 proteins, RNA-disjoint and protein-disjoint splits) and the reason why the project table has 50,506 positives | Max or Michael, the table with the columns `protein_name`, `protein_sequence`, `rna_sequence`, `binding_label`, `cell_line`, `eclip_id`, `dataset_source` (the input of `scripts/118`) and the build log of the thesis dataset |
 | Matched-annotation negatives (H15) | Michael, as a table with the columns of the eCLIP benchmark (`protein_name`, `rna_sequence`, `binding_label`) |
 | Checkpoint names and the command of script 51 for probe v2 | `ls models/saved` on the VM and the call in `docs/VM_RUNBOOK.md` |
 | eCLIP training table with embeddings (H1) | `ls data/benchmarks/skipper_eclip` on the VM and the embeddings of script 66 for those proteins |
