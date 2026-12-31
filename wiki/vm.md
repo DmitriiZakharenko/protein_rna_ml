@@ -51,8 +51,20 @@ Source: `docs/VM_RUNBOOK.md` (checked against the scripts on 2026-11-26). Items 
 
 Blocks A to H of `docs/HYPOTHESIS_TESTS.md` section 5 (probe v2, nearest-protein baselines, frozen heads, ablations, embedding perturbation, affinity ranking, in vivo track). They are not verified on the VM. Each block starts with `cd /vol/space/protein_rna_ml && git pull && source /vol/space/venv_emb/bin/activate`.
 
+## State read on 2026-12-31 (`scripts/run_hypothesis_vm.sh check`, verified)
+
+| Item | Value |
+|---|---|
+| Git | `main` is the merge of the VM commit `750fb3d` (per-layer ESM-2 correlation tables) with `origin/main`, ahead of origin by 2 commits. The VM keeps stashes: `vm-regenerated-results` (tracked result files that were regenerated) and `vm-untracked-conflicts` (VM copies of files that origin tracks) |
+| Python | `/vol/space/venv_emb/bin/python3`, torch 2.6.0+cu124, CUDA available, multimolecule imports |
+| GPU, disk | Tesla P100 16 GB idle, `/vol/space` 3.9 TB with 3.4 TB free |
+| Data present | `data/generalized_v3b/{train 725 MB, val 105 MB, test 106 MB}`, `data/embeddings_v3b/prot_esm2.npz` (1.3 MB), `rna_rnafm.npz` (1.3 GB, 867,522 RNAs x 640), old probe `test.tsv` (27 MB), `results/v3b/protein_split_map.tsv`, `results/homology_audit/v3b_test_protein_identity.tsv`, `results/esm_layer_profile/domains.tsv`, `data/benchmarks/skipper_eclip/fixlen_151_all.tsv` (93 MB). Untracked: `data/embeddings_tf/`, `data/embeddings_v3b_L0/`, `data/embeddings_v3b_L18/` |
+| Checkpoints in `models/saved/` | `generalized_v2`, `generalized_v3a`, `generalized_v4_phase3a`, `v2_v3a_seed0`, `v2_v3a_seed1`, `v2_v3b_seed0`, `v2_v3b_seed42`, `v4_v3b_seed42`, `v4x_v3b_seed42`, the `domain_v2_*` runs and ten `skipper_eclip_*` runs |
+| Not installed | `mmseqs` and `foldseek` (the nearest-protein baseline of script 59, the cluster split of script 118 and the structure similarity need them, so they run on the local machine) |
+| Missing | `share_affinity/literature/*.tsv` (ignored by git until 2026-12-31, tracked now, arrives with `git pull`) |
+| Difference VM against repository | `results/v3b_report/v3b_probe.json` differs between the VM copy (in stash) and the tracked file. `v4x_results.json` and `v4_concat_bi_results.json` are identical |
+
 ## Open points about the VM
 
-- Which of the data folders listed above exist on the VM and their sizes (command: the `ls` and `du -sh` lines of runbook section 3 and 8).
-- Whether `fixlen_151_all.tsv` of the eCLIP benchmark is on the VM (needed for block H).
-- Free disk space on `/vol/space`.
+- Cause of the difference in `results/v3b_report/v3b_probe.json` (command: `git show "stash@{0}^3:results/v3b_report/v3b_probe.json" | diff - results/v3b_report/v3b_probe.json | head -40` on the VM).
+- Installation of `mmseqs` (needs approval) if the baselines are to run on the VM.

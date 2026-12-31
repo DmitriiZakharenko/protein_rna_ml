@@ -11,7 +11,7 @@ Check the large KDBI-RP affinity table (Sheet1 of `Database.xlsx`, 175,797 rows,
 - 627 of 640 papers read, 9,261 hand-curated rows checked. Four high-throughput papers (166,454 rows) kept apart. Nine papers (78 rows) have no full text: PMIDs 21642970, 28002734, 21822283, 20581823, 31844059, 25365493, 26347403, 19264640, 29063288.
 - First reading found at least one problem in 51.3% of the 8,607 rows with a located value (construct and mutation 18.1%, RNA 14.9%, value 10.8%, protein 9.1%, complex 7.2%, limit stored as exact value 6.2%, method 5.8%, not protein-RNA 4.0%). 599 rows are UNVERIFIABLE (mostly the value is only in a supplement we do not have).
 - Second independent reading of 5,853 rows (tiers A and B and plot-only rows): 3,746 confirmed, 1,674 error, 403 not confirmable. Explicit corrections of the second reading were applied (509 cells).
-- Four output tables in `data/external/kd_audit/tables/`: table 1 gold 2,111 rows (226 papers, three or four readings, RNA only A, C, G, U, sequence printed), table 1b silver 1,130 (136, value and method confirmed, RNA sequence or protein construct not printed), table 2 confirmed protein and RNA without usable Kd 568 (117), table 3 uncertain 5,534 (512), table 4 high-throughput 166,454 (4 papers). Definitions in `tables/tables_README.md`.
+- Four output tables in `data/external/kd_audit/tables/`: table 1 gold 1,880 rows (202 papers, confirmed by three to five independent readings, RNA only A, C, G, U, sequence printed), table 1b silver 1,261 (160, value and method confirmed, RNA sequence or protein construct not printed), table 2 confirmed protein and RNA without usable Kd 572 (120), table 3 uncertain 5,630 (518), table 4 high-throughput 166,454 (4 papers). Definitions in `tables/tables_README.md`.
 - Nothing is committed. Untracked: scripts 85 to 108, `docs/KD_DATABASE_AUDIT.md`, this file and the log, `share_affinity/`, `reports/SOURCES_AND_CHECKS_2026-12.html`, `reports/KD_AUDIT_REPORT_DRAFT.html`, `results/share_affinity_summary.json`. Modified and not part of this work: `reports/esm_layer_similarity.html`, `scripts/82_encode_protein_map.py`.
 
 ## Pipeline, in this order
@@ -38,7 +38,7 @@ Paper collection: `99_collect_pdfs.py ingest` matches PDFs from `inbox_pdf/` to 
 |---|---|
 | `sheet1.pkl` | original table, read only |
 | `Database_corrected.pkl`, `.tsv.gz` | corrected copy with `audit_*` columns |
-| `verification/`, `verification_supp/`, `verification_recheck/`, `verification_ht/`, `verification_gold/`, `verification_gold3/`, `verification_gold4/` | first reading, supplement re-reads, blind recheck, high-throughput reports, second, third (strict) and fourth (rows corrected after the third) independent readings. One JSON per paper |
+| `verification/`, `verification_supp/`, `verification_recheck/`, `verification_ht/`, `verification_gold/`, `verification_gold3/`, `verification_gold4/`, `verification_gold5/` | first reading, supplement re-reads, blind recheck, high-throughput reports, second, third (strict) and fourth (rows corrected after the third) independent readings. One JSON per paper |
 | `pdf/<PMID>.pdf`, `fulltext/`, `supp/<PMID>/`, `inbox_pdf/` | papers, full texts, supplements, staging for downloads |
 | `kd_project_table.tsv.gz` and `_README.md` | project table |
 | `tables/` | the four tables and their README |

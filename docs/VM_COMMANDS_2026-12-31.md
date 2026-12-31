@@ -20,13 +20,15 @@ bash scripts/run_hypothesis_vm.sh check 2>&1 | tee /tmp/hypothesis_check.txt
 ```
 Paste the whole output into the chat. It lists git state, Python and GPU, free disk, which data, embedding and checkpoint files exist and their sizes. Items that print `MISSING` tell which later stage cannot run. This also answers the open questions of `wiki/vm.md`.
 
-## Step 2, stage A, CPU, about 15 minutes: probe v2 and nearest-protein baselines
+## Step 2, stage A, CPU, about 2 minutes: probe v2
+
+`mmseqs` is not installed on the VM (step 1 of 2026-12-31). Stage A therefore builds probe v2 and prints its checksum, the nearest-protein baseline and the bootstrap tables are made locally.
 
 ```bash
 nohup bash scripts/run_hypothesis_vm.sh A > results/hypothesis_vm_A.out 2>&1 &
 tail -f results/hypothesis_vm/A.log        # Ctrl-C ends tail only
 ```
-Paste: the last 40 lines of `results/hypothesis_vm/A.log`. Expected from the local run: protein rate oracle about 0.507, nn1 about 0.651, RNA prior 0.500.
+Paste: the last 30 lines of `results/hypothesis_vm/A.log` and `cat results/hypothesis_vm/probe_v2_md5.txt`. Expected from the local run: 12,550 pairs, protein rate oracle about 0.507, length match 0.500. The checksum is compared with the local file. If the two differ the local score tables do not follow the VM probe rows, and script 111 stops with a message.
 
 ## Step 3, stage C, GPU optional, about 1 hour: frozen heads on probe v2
 
@@ -61,7 +63,7 @@ bash scripts/run_hypothesis_vm.sh F 2>&1 | tail -20
 ```
 Paste: `cat results/affinity_rank_check/v4_s42.json | head -60`.
 
-## Step 7, stage H, CPU, about 20 minutes: in vivo track
+## Step 7, stage H: in vivo track (needs `mmseqs`, not available on the VM)
 
 ```bash
 nohup bash scripts/run_hypothesis_vm.sh H > results/hypothesis_vm_H.out 2>&1 &

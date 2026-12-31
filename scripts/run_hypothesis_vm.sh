@@ -47,9 +47,12 @@ stage_A() {  # probe v2, nearest-protein baseline, anchor strata, cluster bootst
   "$PYTHON" -I scripts/110_build_probe_v2.py selftest
   once data/benchmarks/v3b_cross_neg_v2/cross_neg_probe/build_summary.json "$PYTHON" -I scripts/110_build_probe_v2.py --data_dir data/generalized_v3b --out_dir data/benchmarks/v3b_cross_neg_v2 --allow_absent
   cat data/benchmarks/v3b_cross_neg_v2/cross_neg_probe/build_summary.json | head -12
-  once results/knn_baseline/v3b_probe2_probe2_scores.tsv.gz "$PYTHON" scripts/59_knn_protein_baseline.py --data_dir data/generalized_v3b --eval probe2=$P2 --identity_tsv results/homology_audit/v3b_test_protein_identity.tsv --out_name v3b_probe2
-  "$PYTHON" -I scripts/114_anchor_strata.py run --name v3b_nn --probe $P2 --scores results/knn_baseline/v3b_probe2_probe2_scores.tsv.gz --score nn1=nn1_lr --score nn3=nn3_lr --score prior=mean_lr
-  "$PYTHON" -I scripts/111_cluster_bootstrap.py run --name v3b_probe2_nn --probe $P2 --scores results/knn_baseline/v3b_probe2_probe2_scores.tsv.gz --score nn1=nn1_lr --score nn3=nn3_lr --score prior=mean_lr --n_boot 1000
+  if command -v mmseqs >/dev/null 2>&1; then
+    once results/knn_baseline/v3b_probe2_probe2_scores.tsv.gz "$PYTHON" scripts/59_knn_protein_baseline.py --data_dir data/generalized_v3b --eval probe2=$P2 --identity_tsv results/homology_audit/v3b_test_protein_identity.tsv --out_name v3b_probe2
+  else
+    echo "mmseqs not installed on this VM: the nearest-protein baseline (script 59) and the bootstrap tables are made on the local machine from the score files of stage C"
+  fi
+  md5sum $P2 | tee $OUT/probe_v2_md5.txt    # compared with the local file, the local nearest-protein scores follow its row order
 }
 
 stage_C() {  # frozen heads on probe v2, 3 seeds (GPU optional, about 3 minutes per run)
@@ -64,11 +67,7 @@ stage_C() {  # frozen heads on probe v2, 3 seeds (GPU optional, about 3 minutes 
     d=results/v3b_frozen_p2/bilinear_xneg_s$s
     once $d/results.json "$PYTHON" scripts/67_frozen_embedding_baselines.py --head bilinear --train_mode xneg --seed $s --probe_tsv $P2 --out_dir $d > $OUT/C_bilinear_xneg_s$s.log 2>&1
   done
-  for s in $SEEDS; do
-    f=results/v3b_frozen_p2/bilinear_xneg_s$s/scores_probe.tsv.gz
-    [ -e $f ] && "$PYTHON" -I scripts/111_cluster_bootstrap.py run --name v3b_probe2_bilinear_xneg_s$s --probe $P2 --scores $f --score frozen=prob \
-      --extra results/knn_baseline/v3b_probe2_probe2_scores.tsv.gz:nn1=nn1_lr --extra results/knn_baseline/v3b_probe2_probe2_scores.tsv.gz:prior=mean_lr --n_boot 1000
-  done
+  echo "paired cluster bootstrap against nn1 and the RNA prior is run locally after rsync (scripts/111 --extra), the local score file of script 59 must follow the same probe rows"
 }
 
 stage_D() {  # ablation embeddings (H10, T4)
@@ -104,6 +103,7 @@ stage_F() {  # affinity ranking with V2 and V4 checkpoints (H9)
 stage_H() {  # in vivo track: build and nearest-protein baselines (embedding part is manual, see docs)
   stage H
   need data/benchmarks/skipper_eclip/fixlen_151_all.tsv || return 1
+  command -v mmseqs >/dev/null 2>&1 || { echo "mmseqs not installed on this VM: stage H (clusters, nearest protein) runs on the local machine"; return 1; }
   "$PYTHON" -I scripts/118_build_eclip_invivo_track.py selftest
   D=data/benchmarks/eclip_invivo
   once $D/build_summary.json "$PYTHON" -I scripts/118_build_eclip_invivo_track.py --out_dir $D
