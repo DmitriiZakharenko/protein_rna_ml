@@ -26,6 +26,7 @@ Each line gives the number, what it measures, and the file it comes from. Status
 |---|---|
 | Cluster split of 173 proteins: 133 / 16 / 24, test proteins 15 without hit, 1 below 30%, 5 at 30-50%, 3 at 50-70% identity | `data/benchmarks/eclip_invivo/build_summary.json` |
 | Genomic negatives: RNA prior 0.788, nn1 0.783. Negatives from other proteins: prior 0.501, nn1 0.527. Paired probe: prior 0.500, nn1 0.526 (0.499 to 0.556), nn3 0.536 (0.501 to 0.574) | `results/knn_baseline/eclip_invivo_summary.json`, `results/cluster_bootstrap/eclip_invivo_probe_nn.json` |
+| Composition features only (no foundation model), cross-protein negatives: MLP 0.768 on the RNA-disjoint split (all proteins seen), 0.512 on the protein-cluster split. The thesis gap is reproduced without embeddings | `results/eclip_invivo_baselines/summary.json` |
 | Older eCLIP benchmark: RNA-only k-mer LR 0.808 on genomic negatives, no tested model above 0.53 on cross-protein negatives | `EXPERIMENT_LOG.md` (2026-10-28) |
 
 | RNAInterAct (public archive) RNA-family-disjoint test: RNA composition 0.543, protein composition 0.502, protein positive rate in train 0.733 (0.670 to 0.799) | `results/rnainteract_baselines/summary.json` |

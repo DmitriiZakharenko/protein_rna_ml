@@ -10,6 +10,8 @@ State of 2026-12-30. Owner "owner" is the project owner. Sources of every item: 
 | In vivo track (script 118) | Built, nearest-protein baselines done | Models on the track need the VM (block H) |
 | RNAInterAct for H4 | Archive downloaded, converted, shortcut baselines done (script 119) | Transfer tests need the eCLIP track in the same format and the VM |
 | Documentation | Updated on 2026-12-29 and 2026-12-30 | Keep wiki and `log.md` current |
+| Commands for the VM | Runner and step list written, not run | `docs/VM_COMMANDS_2026-12-31.md`, step 1 first |
+| Answers of the owner | Form written | `docs/OPEN_QUESTIONS_FOR_OWNER.md` |
 
 ## Needs the GPU VM
 

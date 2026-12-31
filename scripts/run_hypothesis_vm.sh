@@ -1,0 +1,123 @@
+#!/bin/bash
+# Runner of the hypothesis tests on the GPU VM (docs/HYPOTHESIS_TESTS.md, docs/VM_COMMANDS_2026-12-31.md).
+# Usage:  bash scripts/run_hypothesis_vm.sh check            read-only inspection, writes nothing
+#         bash scripts/run_hypothesis_vm.sh A|B|C|D|E|F|H    one stage, log in results/hypothesis_vm/<stage>.log
+# Every stage checks its inputs first, skips outputs that already exist (resume by rerunning), never overwrites and never deletes.
+# Variables: PYTHON (default python3, the venv is activated by hand), SEEDS (default "42 0 1"), CKPT_V2, CKPT_V4 (checkpoint paths for stage F).
+set -u
+cd "$(dirname "$0")/.."
+PYTHON=${PYTHON:-python3}
+SEEDS=${SEEDS:-"42 0 1"}
+CKPT_V2=${CKPT_V2:-models/saved/v2_v3b_seed42/best_model.pt}
+CKPT_V4=${CKPT_V4:-models/saved/v4_v3b_seed42/best_model.pt}
+P2=data/benchmarks/v3b_cross_neg_v2/cross_neg_probe/test.tsv
+OUT=results/hypothesis_vm
+mkdir -p "$OUT"
+
+need() { for f in "$@"; do [ -e "$f" ] || { echo "MISSING: $f"; return 1; }; done; }
+once() { local out="$1"; shift; if [ -e "$out" ]; then echo "skip (exists): $out"; else echo "run: $*"; "$@" || echo "FAILED: $*"; fi; }
+stage() { echo "=== stage $1 $(date '+%F %T') ==="; }
+
+check() {
+  echo "--- git"; git status -sb | head -3; git log --oneline -3
+  echo "--- python"; which "$PYTHON"; "$PYTHON" -c "import torch,esm,scipy,sklearn,pandas;print('torch',torch.__version__,'cuda',torch.cuda.is_available())" 2>&1 | tail -1
+  "$PYTHON" -c "import multimolecule;print('multimolecule ok')" 2>&1 | tail -1
+  echo "--- gpu / disk"; nvidia-smi --query-gpu=name,utilization.gpu,memory.used,memory.total --format=csv,noheader 2>&1 | head -2; df -h /vol/space | tail -1
+  echo "--- running jobs"; pgrep -fa "run_v3b|66_embed|67_frozen|80_esm|81_rnafm|06_train|21_train|51_eclip|run_hypothesis" | cut -c1-150 || true
+  echo "--- data (size or MISSING)"
+  for f in data/generalized_v3b/train.tsv data/generalized_v3b/val.tsv data/generalized_v3b/test.tsv data/embeddings_v3b/prot_esm2.npz data/embeddings_v3b/rna_rnafm.npz \
+           data/benchmarks/v3b_cross_neg/cross_neg_probe/test.tsv results/v3b/protein_split_map.tsv results/homology_audit/v3b_test_protein_identity.tsv \
+           results/esm_layer_profile/domains.tsv data/benchmarks/skipper_eclip/fixlen_151_all.tsv share_affinity/literature/literature_affinity_kd_numeric.tsv; do
+    [ -e "$f" ] && ls -lh "$f" | awk '{print $5, $9}' || echo "MISSING $f"; done
+  echo "--- checkpoints"; ls -la models/saved 2>&1 | head -30
+  echo "--- v3b embeddings of the probe v2 proteins and RNAs (script 66 covers the old probe only)"
+  "$PYTHON" - <<'PY'
+import numpy as np, os
+p = "data/embeddings_v3b/rna_rnafm.npz"
+if os.path.exists(p):
+    z = np.load(p, allow_pickle=True)
+    print("rna embeddings", len(z["seqs"]), "x", z["emb"].shape[1])
+PY
+  echo "--- tools"; which mmseqs foldseek 2>&1 | head -2
+}
+
+stage_A() {  # probe v2, nearest-protein baseline, anchor strata, cluster bootstrap (CPU)
+  stage A
+  need data/generalized_v3b/test.tsv data/generalized_v3b/train.tsv results/v3b/protein_split_map.tsv results/homology_audit/v3b_test_protein_identity.tsv || return 1
+  "$PYTHON" -I scripts/110_build_probe_v2.py selftest
+  once data/benchmarks/v3b_cross_neg_v2/cross_neg_probe/build_summary.json "$PYTHON" -I scripts/110_build_probe_v2.py --data_dir data/generalized_v3b --out_dir data/benchmarks/v3b_cross_neg_v2 --allow_absent
+  cat data/benchmarks/v3b_cross_neg_v2/cross_neg_probe/build_summary.json | head -12
+  once results/knn_baseline/v3b_probe2_probe2_scores.tsv.gz "$PYTHON" scripts/59_knn_protein_baseline.py --data_dir data/generalized_v3b --eval probe2=$P2 --identity_tsv results/homology_audit/v3b_test_protein_identity.tsv --out_name v3b_probe2
+  "$PYTHON" -I scripts/114_anchor_strata.py run --name v3b_nn --probe $P2 --scores results/knn_baseline/v3b_probe2_probe2_scores.tsv.gz --score nn1=nn1_lr --score nn3=nn3_lr --score prior=mean_lr
+  "$PYTHON" -I scripts/111_cluster_bootstrap.py run --name v3b_probe2_nn --probe $P2 --scores results/knn_baseline/v3b_probe2_probe2_scores.tsv.gz --score nn1=nn1_lr --score nn3=nn3_lr --score prior=mean_lr --n_boot 1000
+}
+
+stage_C() {  # frozen heads on probe v2, 3 seeds (GPU optional, about 3 minutes per run)
+  stage C
+  need data/embeddings_v3b/prot_esm2.npz data/embeddings_v3b/rna_rnafm.npz $P2 || return 1
+  # script 66 embeds the RNAs of the old probe, probe v2 RNAs are a subset of the v3b test RNAs. Script 67 stops with an error if one is missing.
+  for h in rna protein concat bilinear; do for s in $SEEDS; do
+    d=results/v3b_frozen_p2/${h}_std_s$s
+    once $d/results.json "$PYTHON" scripts/67_frozen_embedding_baselines.py --head $h --train_mode std --seed $s --probe_tsv $P2 --out_dir $d > $OUT/C_${h}_std_s$s.log 2>&1
+  done; done
+  for s in $SEEDS; do
+    d=results/v3b_frozen_p2/bilinear_xneg_s$s
+    once $d/results.json "$PYTHON" scripts/67_frozen_embedding_baselines.py --head bilinear --train_mode xneg --seed $s --probe_tsv $P2 --out_dir $d > $OUT/C_bilinear_xneg_s$s.log 2>&1
+  done
+  for s in $SEEDS; do
+    f=results/v3b_frozen_p2/bilinear_xneg_s$s/scores_probe.tsv.gz
+    [ -e $f ] && "$PYTHON" -I scripts/111_cluster_bootstrap.py run --name v3b_probe2_bilinear_xneg_s$s --probe $P2 --scores $f --score frozen=prob \
+      --extra results/knn_baseline/v3b_probe2_probe2_scores.tsv.gz:nn1=nn1_lr --extra results/knn_baseline/v3b_probe2_probe2_scores.tsv.gz:prior=mean_lr --n_boot 1000
+  done
+}
+
+stage_D() {  # ablation embeddings (H10, T4)
+  stage D
+  need data/embeddings_v3b/prot_esm2.npz data/embeddings_v3b/rna_rnafm.npz $P2 || return 1
+  "$PYTHON" -I scripts/113_make_ablation_embeddings.py selftest
+  once data/embeddings_v3b_rna_kmer/rna_rnafm.npz "$PYTHON" -I scripts/113_make_ablation_embeddings.py --src data/embeddings_v3b --dst data/embeddings_v3b_rna_kmer --rna kmer
+  once data/embeddings_v3b_rna_random/rna_rnafm.npz "$PYTHON" -I scripts/113_make_ablation_embeddings.py --src data/embeddings_v3b --dst data/embeddings_v3b_rna_random --rna random
+  once data/embeddings_v3b_prot_comp/prot_esm2.npz "$PYTHON" -I scripts/113_make_ablation_embeddings.py --src data/embeddings_v3b --dst data/embeddings_v3b_prot_comp --prot comp --data_dir data/generalized_v3b
+  once data/embeddings_v3b_prot_random/prot_esm2.npz "$PYTHON" -I scripts/113_make_ablation_embeddings.py --src data/embeddings_v3b --dst data/embeddings_v3b_prot_random --prot random --data_dir data/generalized_v3b
+  for e in rna_kmer rna_random prot_comp prot_random; do for s in $SEEDS; do
+    d=results/v3b_ablation/${e}_xneg_s$s
+    once $d/results.json "$PYTHON" scripts/67_frozen_embedding_baselines.py --head bilinear --train_mode xneg --seed $s --emb_dir data/embeddings_v3b_$e --probe_tsv $P2 --out_dir $d > $OUT/D_${e}_s$s.log 2>&1
+  done; done
+}
+
+stage_E() {  # embedding displacement by substitutions (E1), GPU
+  stage E
+  need results/esm_layer_profile/domains.tsv || return 1
+  "$PYTHON" -I scripts/112_embedding_perturbation.py selftest
+  once results/embedding_perturbation_smoke/summary.json "$PYTHON" scripts/112_embedding_perturbation.py run --n_prot 5 --out_dir results/embedding_perturbation_smoke
+  once results/embedding_perturbation/summary.json "$PYTHON" scripts/112_embedding_perturbation.py run --out_dir results/embedding_perturbation --n_mut 20 --k 3 --layers 0 10 21 33
+  head -c 1500 results/embedding_perturbation/summary.json
+}
+
+stage_F() {  # affinity ranking with V2 and V4 checkpoints (H9)
+  stage F
+  need $CKPT_V2 $CKPT_V4 share_affinity/literature/literature_affinity_kd_numeric.tsv || return 1
+  once results/affinity_rank_check/v2_s42.json env SCORER_KIND=v2 SCORER_CKPT=$CKPT_V2 "$PYTHON" scripts/116_affinity_rank_check.py run --scorer scripts/87b_checkpoint_scorer.py:make --name v2_s42
+  once results/affinity_rank_check/v4_s42.json env SCORER_KIND=v4 SCORER_CKPT=$CKPT_V4 "$PYTHON" scripts/116_affinity_rank_check.py run --scorer scripts/87b_checkpoint_scorer.py:make --name v4_s42
+}
+
+stage_H() {  # in vivo track: build and nearest-protein baselines (embedding part is manual, see docs)
+  stage H
+  need data/benchmarks/skipper_eclip/fixlen_151_all.tsv || return 1
+  "$PYTHON" -I scripts/118_build_eclip_invivo_track.py selftest
+  D=data/benchmarks/eclip_invivo
+  once $D/build_summary.json "$PYTHON" -I scripts/118_build_eclip_invivo_track.py --out_dir $D
+  once results/knn_baseline/eclip_invivo_summary.json "$PYTHON" scripts/59_knn_protein_baseline.py --data_dir $D/genomic --eval genomic=$D/genomic/test.tsv --eval cross=$D/cross_neg/test.tsv --eval probe=$D/probe/cross_neg_probe/test.tsv --identity_tsv $D/protein_identity.tsv --out_name eclip_invivo --max_eval_rows 200000
+  once results/eclip_invivo_baselines/summary.json "$PYTHON" -I scripts/120_eclip_split_gap_baselines.py run
+}
+
+case "${1:-}" in
+  check) check ;;
+  A) stage_A 2>&1 | tee -a $OUT/A.log ;;
+  C) stage_C 2>&1 | tee -a $OUT/C.log ;;
+  D) stage_D 2>&1 | tee -a $OUT/D.log ;;
+  E) stage_E 2>&1 | tee -a $OUT/E.log ;;
+  F) stage_F 2>&1 | tee -a $OUT/F.log ;;
+  H) stage_H 2>&1 | tee -a $OUT/H.log ;;
+  *) echo "usage: $0 check|A|C|D|E|F|H"; exit 2 ;;
+esac

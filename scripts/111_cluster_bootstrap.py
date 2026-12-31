@@ -7,8 +7,8 @@ taken whole, the statistic is the pooled AUROC of the rows. For two or more scor
 so the interval of a difference is paired. The protein bootstrap is reported next to it for comparison (width ratio = cluster / protein).
 
 Input  --scores  TSV(.gz) with protein_name, binding_label and one column per scorer (--score NAME=COLUMN, repeatable). A scorer file of another
-                 table can be merged with --extra FILE:NAME=COLUMN when it has the same rows in the same order or the keys protein_name,
-                 rna_sequence (and pair_id when present).
+                 table can be merged with --extra FILE:NAME=COLUMN when it has the same rows in the same order (checked by
+                 protein_name and binding_label, the run stops otherwise).
        --probe   probe v2 test.tsv (script 110) for a paired probe: the resampling unit is then the cluster (or protein) of the ANCHOR protein and both
                  rows of a pair are always drawn together (resampling by the protein of each row splits the pairs and widens the interval of an RNA-only score)
        --map     table with protein_name and the cluster column (default results/v3b/protein_split_map.tsv, column cluster_id)
@@ -107,7 +107,7 @@ def main():
     ap.add_argument("--name", required=True)
     ap.add_argument("--scores", required=True)
     ap.add_argument("--score", action="append", required=True, help="NAME=COLUMN")
-    ap.add_argument("--extra", action="append", default=[], help="FILE:NAME=COLUMN (merged on protein_name, rna_sequence[, pair_id])")
+    ap.add_argument("--extra", action="append", default=[], help="FILE:NAME=COLUMN (same rows in the same order, checked)")
     ap.add_argument("--probe", default="")
     ap.add_argument("--map", default="results/v3b/protein_split_map.tsv")
     ap.add_argument("--cluster_col", default="cluster_id")
@@ -119,10 +119,10 @@ def main():
     for e in a.extra:
         f, ns = e.rsplit(":", 1)
         n, c = ns.split("=", 1)
-        x = pd.read_csv(f, sep="\t", low_memory=False)
-        keys = [k for k in ("protein_name", "rna_sequence", "pair_id") if k in df.columns and k in x.columns]
-        x = x[keys + [c]].rename(columns={c: f"extra_{n}"}).drop_duplicates(keys)
-        df = df.merge(x, on=keys, how="inner")
+        x = pd.read_csv(f if Path(f).is_absolute() else ROOT / f, sep="\t", low_memory=False)
+        assert len(x) == len(df) and (x.protein_name.values == df.protein_name.values).all() and (x.binding_label.values == df.binding_label.values).all(), \
+            f"{f} does not follow the rows of {a.scores} (same length, protein_name and binding_label in the same order are required)"
+        df[f"extra_{n}"] = x[c].values
         scorers[n] = f"extra_{n}"
     m = pd.read_csv(ROOT / a.map, sep="\t")[["protein_name", a.cluster_col]].rename(columns={a.cluster_col: "cluster_id"})
     unit_protein = "protein_name"

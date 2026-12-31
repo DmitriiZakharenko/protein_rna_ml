@@ -1,0 +1,101 @@
+{
+ "rna_disjoint/genomic": {
+  "rows_train": 70522,
+  "rows_test": 15239,
+  "proteins_test": 173,
+  "logreg": {
+   "auroc": 0.7717773039852998,
+   "ci": [
+    0.751145338811195,
+    0.7889787461261288
+   ]
+  },
+  "mlp": {
+   "auroc_mean": 0.8660298687918658,
+   "auroc_range": [
+    0.8643030152079806,
+    0.8682399998897623
+   ],
+   "ci_of_seed_mean": [
+    0.8633400742024688,
+    0.8901070040143133
+   ]
+  }
+ },
+ "rna_disjoint/cross_neg": {
+  "rows_train": 70544,
+  "rows_test": 15280,
+  "proteins_test": 173,
+  "logreg": {
+   "auroc": 0.5025741224884186,
+   "ci": [
+    0.4888305480117705,
+    0.5149549976041605
+   ]
+  },
+  "mlp": {
+   "auroc_mean": 0.7683601680783605,
+   "auroc_range": [
+    0.7638867663989473,
+    0.7730021021216524
+   ],
+   "ci_of_seed_mean": [
+    0.7716430353362168,
+    0.8106561886771929
+   ]
+  }
+ },
+ "protein_cluster/genomic": {
+  "rows_train": 75168,
+  "rows_test": 14884,
+  "proteins_test": 24,
+  "logreg": {
+   "auroc": 0.7927669875976864,
+   "ci": [
+    0.7606818627539477,
+    0.830941083638608
+   ]
+  },
+  "mlp": {
+   "auroc_mean": 0.7729972441128835,
+   "auroc_range": [
+    0.7445602727529967,
+    0.793462452197417
+   ],
+   "ci_of_seed_mean": [
+    0.75767772288067,
+    0.8262342607505245
+   ]
+  }
+ },
+ "protein_cluster/cross_neg": {
+  "rows_train": 75168,
+  "rows_test": 14966,
+  "proteins_test": 24,
+  "logreg": {
+   "auroc": 0.5003226610724342,
+   "ci": [
+    0.4697456744359749,
+    0.5256084479630552
+   ]
+  },
+  "mlp": {
+   "auroc_mean": 0.5123254327103601,
+   "auroc_range": [
+    0.5013410771038257,
+    0.5193805411023059
+   ],
+   "ci_of_seed_mean": [
+    0.47161732385782534,
+    0.5550121537384366
+   ]
+  }
+ },
+ "gap_genomic": {
+  "mlp_rna_disjoint_minus_protein_cluster": 0.09303262467898232
+ },
+ "gap_cross_neg": {
+  "mlp_rna_disjoint_minus_protein_cluster": 0.25603473536800037
+ },
+ "decision_cross_neg": "gap reproduced"
+}

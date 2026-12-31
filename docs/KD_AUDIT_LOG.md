@@ -37,3 +37,8 @@ Dates before 2026-12-28 are the dates of the statistics snapshots that exist as 
 ## Later entries
 - 2026-12-29 20:15: Log file and state file created (docs/KD_AUDIT_LOG.md, docs/KD_AUDIT_STATE.md).
 - 2026-12-29 21:41: Review of the gold table by an outside list: tabs in RNA (bug in script 105 fixed), N in RNA moved to table 3, exact duplicates moved to table 3, KI rows marked, stale flags cleared in table 1, new columns rna_seq_class, kd_extreme, value_type, duplicate_of, confirmation_level. Table 1 now 4,146 rows.
+- 2026-12-31 00:33: Round 3 started: strict independent reading of the 4,138 pure-ACGU rows of table 1 (34 agents, output verification_gold3/). Rows with modified or unknown RNA letters are no longer in gold.
+- 2026-12-31 00:34: Script 107 prepared for round 3: table 1 needs three confirmations and pure ACGU RNA, new table 1b (value confirmed, sequence or construct not printed).
+- 2026-12-31 16:54: Round 3 done (4,138 rows: 1,970 confirmed, 1,085 sequence or construct not printed, 1,083 error). Script 108 now also applies explicit corrections of round 3 (764 cells in total). Round 4 started on 263 corrected rows (verification_gold4/). Tables after round 3: gold 1,970, silver 1,085, no-Kd 571, uncertain 5,717.
+- 2026-12-31 16:59: Round 4 done on 263 corrected rows (141 confirmed and returned to gold). Final tables: gold 2,111 rows (226 papers), silver 1,130, confirmed without Kd 568, uncertain 5,534, high-throughput 166,454. 57 rows of 19452597 stay out because the Kd is calculated from koff with an assumed kon.
+- 2026-12-31 17:07: Round 5 started: final blind reading of the 2,111 gold rows (18 agents, verification_gold5/). Gold will keep only rows confirmed again, script 107 prepared.
