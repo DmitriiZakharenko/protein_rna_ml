@@ -13,3 +13,6 @@
 | Packages are not installed and nothing is sent to external services without approval. Public downloads by link are allowed | Safety rule | `~/.claude/CLAUDE.md` |
 | iCloud files are fetched with `brctl download`, long reads run in the background | Evicted files hang the shell | `wiki/data-map.md` |
 | The `share_affinity/` package carries no licence section and no working notes | Owner request of 2026-12-29 | `share_affinity/README.md` |
+| Every task updates `wiki/log.md` and the matching wiki page, results with numbers go to `EXPERIMENT_LOG.md` | Owner request of 2026-12-31, so that structure, VM layout and tasks stay findable | `CLAUDE.md` of the repository |
+| All work goes through commit, pull and push to `origin/main`, the VM receives code by `git pull`. No force-push, rebase, reset or unrequested deletion | Owner decision of 2026-12-31 after an unpushed commit broke a VM run | `CLAUDE.md` of the repository |
+| No pseudo-methods: controls that can fail, decision rule before the run, cluster-level intervals | Owner instruction of 2026-12-31 | `CLAUDE.md`, `docs/HYPOTHESIS_TESTS.md` |
