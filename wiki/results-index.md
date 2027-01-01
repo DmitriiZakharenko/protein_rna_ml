@@ -20,6 +20,7 @@ Each line gives the number, what it measures, and the file it comes from. Status
 | Probe v2: protein rate oracle 0.507, length match 0.500, 12,550 pairs (v3b) | `data/benchmarks/v3b_cross_neg_v2/cross_neg_probe/build_summary.json` |
 | Probe v2: nn1 0.651 (cluster interval 0.461 to 0.804), nn3 0.629 (0.501 to 0.744), RNA prior 0.500. nn1 minus prior +0.151 (-0.039 to +0.304) | `results/cluster_bootstrap/v3b_probe2_nn.json` |
 | Frozen ESM-2 and RNA-FM heads on probe v2, 3 seeds: bilinear xneg 0.539 (cluster 0.503-0.605), concat 0.536, bilinear ordinary 0.496, RNA head 0.500, protein head 0.500. Against the RNA prior +0.039 (xneg), against nn1 -0.112 (interval contains 0) | `results/v3b_frozen_p2/_mean/per_seed_auroc.json`, `results/cluster_bootstrap/v3b_probe2_*_mean3.json` |
+| Ablation on probe v2 (bilinear xneg, 3 seeds): RNA 1-3-mer frequencies 0.560, random RNA vectors 0.501, protein composition 0.458, random protein vectors 0.543, full ESM-2 and RNA-FM model 0.539. RNA-FM not needed, ESM-2 not shown to be needed | `results/v3b_ablation/_mean/per_seed_auroc.json`, `results/cluster_bootstrap/v3b_probe2_ablation_*_mean3.json` |
 | Strata by the protein of each row are not RNA-neutral (prior 0.235 and 0.632). Strata by anchor protein keep the prior at 0.500 | `results/probe_v2/v3b_nn_anchor_strata.json` |
 
 ## In vivo (eCLIP only, 2026-12-30)

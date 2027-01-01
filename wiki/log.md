@@ -13,3 +13,4 @@ Newest entries at the bottom. One line per change, with the date.
 - 2027-01-01: Stage C results (15 frozen-head runs on probe v2) copied from the VM and analysed with the cluster bootstrap. Frozen heads 0.50 to 0.54 on probe v2, nn1 0.651. Record in EXPERIMENT_LOG.md and results-index.
 - 2027-01-01: Coverage table of in vitro and in vivo tests added (`docs/HYPOTHESIS_TESTS.md` 2c). Stage I (frozen heads on the eCLIP track) and script 121 written, not run.
 - 2027-01-01: `status` command added to `scripts/run_hypothesis_vm.sh` (progress of all stages, read-only).
+- 2027-01-01: Stage D results (12 ablation runs) copied and analysed: RNA 1-3-mers 0.560 against 0.539 for the full model, random protein vectors 0.543, so RNA-FM and ESM-2 are not shown to be needed on probe v2.

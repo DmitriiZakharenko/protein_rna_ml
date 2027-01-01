@@ -136,3 +136,7 @@ share_affinity/*/
 # Frozen-head runs on probe v2: weights and standard-test scores stay on the VM and in the local copy
 results/v3b_frozen_p2/*/head.pt
 results/v3b_frozen_p2/*/scores_test_standard.tsv.gz
+results/v3b_ablation/*/head.pt
+results/v3b_ablation/*/scores_test_standard.tsv.gz
+results/eclip_invivo_frozen/*/head.pt
+results/eclip_invivo_frozen/*/scores_test_standard.tsv.gz

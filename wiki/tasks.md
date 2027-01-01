@@ -6,7 +6,7 @@ State of 2026-12-30. Owner "owner" is the project owner. Sources of every item: 
 
 | Task | State | Next action |
 |---|---|---|
-| Hypothesis tests, in vitro track (probe v2, cluster bootstrap, anchor strata) | Stages A and C done (nearest-protein and frozen heads, 3 seeds) | Stages D (ablation), E (embedding displacement), F (affinity, V2 and V4 checkpoints) on the VM |
+| Hypothesis tests, in vitro track (probe v2, cluster bootstrap, anchor strata) | Stages A, C and D done (nearest-protein, frozen heads, ablation) | Stages E (embedding displacement) and F (affinity, V2 and V4 checkpoints) on the VM |
 | In vivo track (script 118) | Built, nearest-protein baselines done | Models on the track need the VM (block H) |
 | RNAInterAct for H4 | Archive downloaded, converted, shortcut baselines done (script 119) | Transfer tests need the eCLIP track in the same format and the VM |
 | Documentation | Updated on 2026-12-29 and 2026-12-30 | Keep wiki and `log.md` current |
