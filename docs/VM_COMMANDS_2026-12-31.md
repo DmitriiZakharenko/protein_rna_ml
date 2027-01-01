@@ -70,6 +70,20 @@ nohup bash scripts/run_hypothesis_vm.sh H > results/hypothesis_vm_H.out 2>&1 &
 ```
 Rebuilds the eCLIP cluster track, the nearest-protein baselines and the composition baselines of script 120 on the VM. It reproduces what was run locally and is optional. Frozen heads on the eCLIP track need embeddings of its proteins and RNAs and are not part of the runner (see `docs/HYPOTHESIS_TESTS.md` block H).
 
+## Stage I (added 2027-01-01): frozen heads on the in vivo track
+
+The track was built locally (it needs `mmseqs`). Copy it to the VM first, 171 MB, from the local machine. The command writes one new folder on the VM:
+```bash
+rsync -avP -e "ssh -i <key> -p <port>" /Users/zahalae/Desktop/protein_rna_ml/data/benchmarks/eclip_invivo <login>@<host>:/vol/space/protein_rna_ml/data/benchmarks/
+```
+Then on the VM:
+```bash
+cd /vol/space/protein_rna_ml && git pull --no-edit && source /vol/space/venv_emb/bin/activate
+nohup bash scripts/run_hypothesis_vm.sh I > results/hypothesis_vm_I.out 2>&1 &
+sleep 20; tail -n 8 results/hypothesis_vm/I.log
+```
+It embeds the 173 proteins (ESM-2) and 99,129 RNAs (RNA-FM, about 5 minutes), then trains 24 heads (genomic and cross-protein negatives, heads rna, concat, bilinear with ordinary labels and bilinear with cross-protein negatives, 3 seeds). Proteins longer than 1,022 residues are cut by script 66. The xneg sampler draws partner proteins from all training proteins (one data source), so the cell line is not matched there. Results go to `results/eclip_invivo_frozen/`.
+
 ## Step 8, local: bring the results back
 
 ```bash

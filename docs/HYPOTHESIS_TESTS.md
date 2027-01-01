@@ -61,6 +61,24 @@ The ideas of the notes were so far checked on in vitro data only (RBPZoo, Eukary
 
 Reference from the thesis (RPIembeddor, 173 proteins, 1,472,694 pairs of 151 nt, negatives are positives of other proteins). Protein-disjoint split (121 / 25 / 27 proteins): CNN 0.589, logistic regression 0.606, MLP 0.703 AUROC, RPIembeddor 0.60 to 0.72 depending on the pair of foundation models (best ESM-2 with LAMAR 0.720 +- 0.020). RNA-disjoint split (all proteins in every split): CNN 0.820, MLP 0.912, RPIembeddor 0.89 to 0.95, one-hot encoding of both molecules 0.833. RNA-only one-hot CNN: 0.906 on randomly generated negatives (first 8 proteins), mean 0.873 over 173 per-protein models with the new negatives. These values are the targets that the eCLIP track reproduces and checks for shortcuts. The project table has 50,506 positives against 736,347 in the thesis, the reason for the factor 15 is not documented here (section 7).
 
+## 2c. Coverage of the two tracks (state of 2027-01-01)
+
+"Done" means run and recorded in `EXPERIMENT_LOG.md`. "Prepared" means script and runner stage exist and were not run on data. "Open" means no script yet.
+
+| Test | Track V (in vitro) | Track E (in vivo, eCLIP) |
+|---|---|---|
+| Shortcut controls of the probe (P1, P2) | Done (`scripts/109`, `110`) | Done (`scripts/118` gate, protein rate oracle 0.502) |
+| Nearest-protein baseline and RNA prior with cluster intervals (P3, P4) | Done (nn1 0.651) | Done (nn1 0.526) |
+| Composition features, RNA-disjoint against protein-cluster split (T2) | Open (no RNA-disjoint variant of v3b yet) | Done (`scripts/120`, 0.768 against 0.512) |
+| Frozen ESM-2 and RNA-FM heads, 3 seeds (H3, T3) | Done (stage C, 0.50 to 0.54) | Prepared (stage I of the runner, needs the track copied to the VM) |
+| Ablation of foundation-model embeddings (H10, T4) | Prepared (stage D) | Open (needs stage I embeddings, then `scripts/113` on them) |
+| Embedding displacement by domain substitutions (E1) | Prepared (stage E, RBPZoo constructs) | Open (needs a Pfam domain table of the 173 eCLIP proteins) |
+| Affinity ranking (H9) | Prepared (stage F, literature Kd, 6 groups) | Open (needs Skipper enrichment per peak as readout) |
+| Caps and number of eCLIP datasets (H1), cell-line label (H8) | Not applicable | Open (needs stage I) |
+| RNAInterAct (H4) | Shortcut baselines done (`scripts/119`) | Transfer open (needs stage I and a RNAInterAct conversion) |
+| Confidence (A1), ranking interpretation (A3) | Open | Open |
+| Per-protein CNN (H2), fine-tuning (H6), variant ranking (A4) | Open, code not written, owner decision pending (`docs/OPEN_QUESTIONS_FOR_OWNER.md` A1) | Open |
+
 ## 3. Results obtained so far (verified, local)
 
 **P1, shortcuts in the old probe (script 109, `results/probe_controls/`).** The in-sample positive rate of the protein scores AUROC 0.593 on the v3a probe and 0.597 on the v3b probe without any model. In `selex_rbns` the match of the RNA length with the most frequent positive length of the protein scores 0.689 and 0.675, because HTR-SELEX (40 nt) and RBNS (20 nt) are pooled. RNA length and RNA rate score 0.500.

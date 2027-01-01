@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runner of the hypothesis tests on the GPU VM (docs/HYPOTHESIS_TESTS.md, docs/VM_COMMANDS_2026-12-31.md).
 # Usage:  bash scripts/run_hypothesis_vm.sh check            read-only inspection, writes nothing
-#         bash scripts/run_hypothesis_vm.sh A|B|C|D|E|F|H    one stage, log in results/hypothesis_vm/<stage>.log
+#         bash scripts/run_hypothesis_vm.sh A|C|D|E|F|H|I  one stage, log in results/hypothesis_vm/<stage>.log
 # Every stage checks its inputs first, skips outputs that already exist (resume by rerunning), never overwrites and never deletes.
 # Variables: PYTHON (default python3, the venv is activated by hand), SEEDS (default "42 0 1"), CKPT_V2, CKPT_V4 (checkpoint paths for stage F).
 set -u
@@ -111,6 +111,30 @@ stage_H() {  # in vivo track: build and nearest-protein baselines (embedding par
   once results/eclip_invivo_baselines/summary.json "$PYTHON" -I scripts/120_eclip_split_gap_baselines.py run
 }
 
+stage_I() {  # in vivo frozen heads: embeds the eCLIP track and trains heads on it (needs data/benchmarks/eclip_invivo copied from the local machine)
+  stage I
+  T=data/benchmarks/eclip_invivo
+  need $T/genomic/train.tsv $T/cross_neg/train.tsv $T/probe/cross_neg_probe/test.tsv $T/protein_identity.tsv || { echo "copy the track first (docs/VM_COMMANDS_2026-12-31.md, stage I)"; return 1; }
+  E=data/embeddings_eclip_invivo
+  "$PYTHON" -I scripts/121_make_eclip_embedding_tables.py selftest
+  once $E/rnas_for_embedding.tsv "$PYTHON" -I scripts/121_make_eclip_embedding_tables.py --track $T --out_dir $E
+  once $E/prot_esm2.npz "$PYTHON" scripts/66_embed_v3b_frozen.py --stage proteins --tsv $E/proteins_for_embedding.tsv --out_dir $E
+  once $E/rna_rnafm.npz "$PYTHON" scripts/66_embed_v3b_frozen.py --stage rna --tsv $E/rnas_for_embedding.tsv --out_dir $E --rna_batch 256
+  need $E/prot_esm2.npz $E/rna_rnafm.npz || return 1
+  for kind in genomic cross_neg; do
+    for h in rna concat bilinear; do for s in $SEEDS; do
+      d=results/eclip_invivo_frozen/${kind}_${h}_std_s$s
+      once $d/results.json "$PYTHON" scripts/67_frozen_embedding_baselines.py --head $h --train_mode std --seed $s --data_dir $T/$kind --emb_dir $E \
+        --probe_tsv $T/probe/cross_neg_probe/test.tsv --identity_tsv $T/protein_identity.tsv --out_dir $d > $OUT/I_${kind}_${h}_std_s$s.log 2>&1
+    done; done
+    for s in $SEEDS; do
+      d=results/eclip_invivo_frozen/${kind}_bilinear_xneg_s$s
+      once $d/results.json "$PYTHON" scripts/67_frozen_embedding_baselines.py --head bilinear --train_mode xneg --seed $s --data_dir $T/$kind --emb_dir $E \
+        --probe_tsv $T/probe/cross_neg_probe/test.tsv --identity_tsv $T/protein_identity.tsv --out_dir $d > $OUT/I_${kind}_bilinear_xneg_s$s.log 2>&1
+    done
+  done
+}
+
 case "${1:-}" in
   check) check ;;
   A) stage_A 2>&1 | tee -a $OUT/A.log ;;
@@ -119,5 +143,6 @@ case "${1:-}" in
   E) stage_E 2>&1 | tee -a $OUT/E.log ;;
   F) stage_F 2>&1 | tee -a $OUT/F.log ;;
   H) stage_H 2>&1 | tee -a $OUT/H.log ;;
-  *) echo "usage: $0 check|A|C|D|E|F|H"; exit 2 ;;
+  I) stage_I 2>&1 | tee -a $OUT/I.log ;;
+  *) echo "usage: $0 check|A|C|D|E|F|H|I"; exit 2 ;;
 esac
