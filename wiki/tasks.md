@@ -22,7 +22,7 @@ State of 2026-12-30. Owner "owner" is the project owner. Sources of every item: 
 | Embedding displacement by domain substitutions (E1) | block E |
 | Affinity ranking with a checkpoint (H9) | block F |
 | Structure similarity against cosine (E2) | block G, needs Foldseek and AlphaFold models |
-| In vivo track: ablation of the embeddings (stage J) | Written, not run. Needs stage I embeddings on the VM |
+| In vivo track: stages I and J (frozen heads, ablation) | Done |
 | Coverage of both tracks | Table in `docs/HYPOTHESIS_TESTS.md` section 2c, update it after every run |
 
 ## Needs something from someone

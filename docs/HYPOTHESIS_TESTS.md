@@ -71,7 +71,7 @@ Reference from the thesis (RPIembeddor, 173 proteins, 1,472,694 pairs of 151 nt,
 | Nearest-protein baseline and RNA prior with cluster intervals (P3, P4) | Done (nn1 0.651) | Done (nn1 0.526) |
 | Composition features, RNA-disjoint against protein-cluster split (T2) | Open (no RNA-disjoint variant of v3b yet) | Done (`scripts/120`, 0.768 against 0.512) |
 | Frozen ESM-2 and RNA-FM heads, 3 seeds (H3, T3) | Done (stage C, 0.50 to 0.54) | Done (stage I, 0.55 to 0.585 on the probe, above the RNA prior) |
-| Ablation of foundation-model embeddings (H10, T4) | Done (stage D, RNA-FM not needed, ESM-2 not shown to be needed) | Prepared (stage J of the runner) |
+| Ablation of foundation-model embeddings (H10, T4) | Done (stage D, RNA-FM not needed, ESM-2 not shown to be needed) | Done (stage J, RNA-FM not needed, ESM-2 above random vectors but not above composition) |
 | Embedding displacement by domain substitutions (E1) | Done (stage E, not supported: layer 10 +30 percent, layer 21 reversed, layer 33 +5 percent) | Open (needs a Pfam domain table of the 173 eCLIP proteins) |
 | Affinity ranking (H9) | Done (stage F, not supported, V2 z 0.51, V4 z 0.28) | Open (needs Skipper enrichment per peak as readout) |
 | Caps and number of eCLIP datasets (H1), cell-line label (H8) | Not applicable | Open (stage I gives the base run) |
