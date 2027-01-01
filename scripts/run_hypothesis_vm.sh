@@ -149,9 +149,25 @@ status() {  # read-only progress of all stages
   echo "F  affinity ranking:          $(n 'results/affinity_rank_check/v*_s42.json') / 2"
   echo "I  eCLIP embeddings:          $(n 'data/embeddings_eclip_invivo/*.npz') / 2"
   echo "I  eCLIP heads:               $(n 'results/eclip_invivo_frozen/*/results.json') / 24"
+  echo "J  eCLIP ablation heads:      $(n 'results/eclip_invivo_ablation/*/results.json') / 12"
   echo "--- last lines of the newest log of each stage"
-  for s in A C D E F H I; do f=results/hypothesis_vm/$s.log; [ -e $f ] && { echo "[$s] $(stat -c '%y' $f | cut -c1-16)"; tail -n 2 $f | cut -c1-140; }; done
+  for s in A C D E F H I J; do f=results/hypothesis_vm/$s.log; [ -e $f ] && { echo "[$s] $(stat -c '%y' $f | cut -c1-16)"; tail -n 2 $f | cut -c1-140; }; done
   echo "--- failures"; grep -l "FAILED\|Traceback" results/hypothesis_vm/*.log 2>/dev/null | head || true
+}
+
+stage_J() {  # ablation of the foundation-model embeddings on the in vivo track (H10, T4 for eCLIP), after stage I
+  stage J
+  T=data/benchmarks/eclip_invivo; E=data/embeddings_eclip_invivo
+  need $E/prot_esm2.npz $E/rna_rnafm.npz $T/genomic/train.tsv $T/probe/cross_neg_probe/test.tsv || return 1
+  once ${E}_rna_kmer/rna_rnafm.npz "$PYTHON" -I scripts/113_make_ablation_embeddings.py --src $E --dst ${E}_rna_kmer --rna kmer
+  once ${E}_rna_random/rna_rnafm.npz "$PYTHON" -I scripts/113_make_ablation_embeddings.py --src $E --dst ${E}_rna_random --rna random
+  once ${E}_prot_comp/prot_esm2.npz "$PYTHON" -I scripts/113_make_ablation_embeddings.py --src $E --dst ${E}_prot_comp --prot comp --data_dir $T/genomic
+  once ${E}_prot_random/prot_esm2.npz "$PYTHON" -I scripts/113_make_ablation_embeddings.py --src $E --dst ${E}_prot_random --prot random --data_dir $T/genomic
+  for e in rna_kmer rna_random prot_comp prot_random; do for s in $SEEDS; do
+    d=results/eclip_invivo_ablation/${e}_xneg_s$s
+    once $d/results.json "$PYTHON" scripts/67_frozen_embedding_baselines.py --head bilinear --train_mode xneg --seed $s --data_dir $T/genomic --emb_dir ${E}_$e \
+      --probe_tsv $T/probe/cross_neg_probe/test.tsv --identity_tsv $T/protein_identity.tsv --out_dir $d > $OUT/J_${e}_s$s.log 2>&1
+  done; done
 }
 
 case "${1:-}" in
@@ -164,5 +180,6 @@ case "${1:-}" in
   F) stage_F 2>&1 | tee -a $OUT/F.log ;;
   H) stage_H 2>&1 | tee -a $OUT/H.log ;;
   I) stage_I 2>&1 | tee -a $OUT/I.log ;;
-  *) echo "usage: $0 check|status|A|C|D|E|F|H|I"; exit 2 ;;
+  J) stage_J 2>&1 | tee -a $OUT/J.log ;;
+  *) echo "usage: $0 check|status|A|C|D|E|F|H|I|J"; exit 2 ;;
 esac

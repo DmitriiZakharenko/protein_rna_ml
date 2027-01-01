@@ -70,11 +70,11 @@ Reference from the thesis (RPIembeddor, 173 proteins, 1,472,694 pairs of 151 nt,
 | Shortcut controls of the probe (P1, P2) | Done (`scripts/109`, `110`) | Done (`scripts/118` gate, protein rate oracle 0.502) |
 | Nearest-protein baseline and RNA prior with cluster intervals (P3, P4) | Done (nn1 0.651) | Done (nn1 0.526) |
 | Composition features, RNA-disjoint against protein-cluster split (T2) | Open (no RNA-disjoint variant of v3b yet) | Done (`scripts/120`, 0.768 against 0.512) |
-| Frozen ESM-2 and RNA-FM heads, 3 seeds (H3, T3) | Done (stage C, 0.50 to 0.54) | Prepared (stage I of the runner, needs the track copied to the VM) |
-| Ablation of foundation-model embeddings (H10, T4) | Done (stage D, RNA-FM not needed, ESM-2 not shown to be needed) | Open (needs stage I embeddings, then `scripts/113` on them) |
+| Frozen ESM-2 and RNA-FM heads, 3 seeds (H3, T3) | Done (stage C, 0.50 to 0.54) | Done (stage I, 0.55 to 0.585 on the probe, above the RNA prior) |
+| Ablation of foundation-model embeddings (H10, T4) | Done (stage D, RNA-FM not needed, ESM-2 not shown to be needed) | Prepared (stage J of the runner) |
 | Embedding displacement by domain substitutions (E1) | Done (stage E, not supported: layer 10 +30 percent, layer 21 reversed, layer 33 +5 percent) | Open (needs a Pfam domain table of the 173 eCLIP proteins) |
-| Affinity ranking (H9) | Prepared (stage F, literature Kd, 6 groups) | Open (needs Skipper enrichment per peak as readout) |
-| Caps and number of eCLIP datasets (H1), cell-line label (H8) | Not applicable | Open (needs stage I) |
+| Affinity ranking (H9) | Done (stage F, not supported, V2 z 0.51, V4 z 0.28) | Open (needs Skipper enrichment per peak as readout) |
+| Caps and number of eCLIP datasets (H1), cell-line label (H8) | Not applicable | Open (stage I gives the base run) |
 | RNAInterAct (H4) | Shortcut baselines done (`scripts/119`) | Transfer open (needs stage I and a RNAInterAct conversion) |
 | Confidence (A1), ranking interpretation (A3) | Open | Open |
 | Per-protein CNN (H2), fine-tuning (H6), variant ranking (A4) | Open, code not written, owner decision pending (`docs/OPEN_QUESTIONS_FOR_OWNER.md` A1) | Open |

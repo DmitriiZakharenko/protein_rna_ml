@@ -1,0 +1,121 @@
+{
+  "args": {
+    "data_dir": "data/benchmarks/eclip_invivo/genomic",
+    "emb_dir": "data/embeddings_eclip_invivo",
+    "probe_tsv": "data/benchmarks/eclip_invivo/probe/cross_neg_probe/test.tsv",
+    "identity_tsv": "data/benchmarks/eclip_invivo/protein_identity.tsv",
+    "head": "bilinear",
+    "train_mode": "xneg",
+    "epochs": 15,
+    "steps_per_epoch": 1500,
+    "batch": 512,
+    "lr": 0.001,
+    "val_pos": 20000,
+    "patience": 5,
+    "seed": 0,
+    "hidden": 256,
+    "dropout": 0.3,
+    "wd": 0.01,
+    "split_map": "results/v3b/protein_split_map.tsv",
+    "cluster_frac": 1.0,
+    "seen_probe_frac": 0.0,
+    "rank_weight": 1.0,
+    "extra_tsv": "",
+    "extra_emb_dir": "data/embeddings_tf",
+    "extra_frac": 1.0,
+    "out_dir": "results/eclip_invivo_frozen/genomic_bilinear_xneg_s0"
+  },
+  "best_epoch": 4,
+  "best_val_probe_auroc": 0.5775248870175302,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.9967112621863683,
+      "val_probe_auroc": 0.5369241630458894
+    },
+    {
+      "epoch": 2,
+      "loss": 0.843568592786789,
+      "val_probe_auroc": 0.5392586720369001
+    },
+    {
+      "epoch": 3,
+      "loss": 0.7940505487918854,
+      "val_probe_auroc": 0.5657832971677639
+    },
+    {
+      "epoch": 4,
+      "loss": 0.7526824773152669,
+      "val_probe_auroc": 0.5775248870175302
+    },
+    {
+      "epoch": 5,
+      "loss": 0.718036919871966,
+      "val_probe_auroc": 0.5573685983368677
+    },
+    {
+      "epoch": 6,
+      "loss": 0.6877681422233581,
+      "val_probe_auroc": 0.5604707229951461
+    },
+    {
+      "epoch": 7,
+      "loss": 0.6588330423037211,
+      "val_probe_auroc": 0.5533417297627463
+    },
+    {
+      "epoch": 8,
+      "loss": 0.6343059458732605,
+      "val_probe_auroc": 0.5536213981626817
+    },
+    {
+      "epoch": 9,
+      "loss": 0.6115022024512291,
+      "val_probe_auroc": 0.5553689411416751
+    }
+  ],
+  "test_standard": {
+    "auroc": 0.6392867024283102,
+    "auprc": 0.6369880358213724,
+    "pp_median": 0.6616758987832454,
+    "by_bin": {
+      "30-50%": 0.6521014860233891,
+      "50-70%": 0.802741994885549,
+      "<30%": 0.5586711286230905,
+      "no_hit": 0.5989205470190652
+    }
+  },
+  "test_standard_shuffled_protein": {
+    "auroc": 0.6086827119356413,
+    "auprc": 0.6039886192775371,
+    "pp_median": 0.6197493243233851,
+    "by_bin": {
+      "30-50%": 0.5360571973014921,
+      "50-70%": 0.7654156583763179,
+      "<30%": 0.45255572947590006,
+      "no_hit": 0.611026248114118
+    }
+  },
+  "probe": {
+    "auroc": 0.5729278106584026,
+    "auprc": 0.5714495874569985,
+    "pp_median": 0.5986381882804164,
+    "by_bin": {
+      "30-50%": 0.6325968589022938,
+      "50-70%": 0.756778011458716,
+      "<30%": 0.4713277961087723,
+      "no_hit": 0.49569705589265917
+    }
+  },
+  "probe_shuffled_protein": {
+    "auroc": 0.5287753239755308,
+    "auprc": 0.5325803190553148,
+    "pp_median": 0.5416165985311828,
+    "by_bin": {
+      "30-50%": 0.4937065571673071,
+      "50-70%": 0.7470699620971164,
+      "<30%": 0.5169245647969053,
+      "no_hit": 0.48980924749170873
+    }
+  }
+}

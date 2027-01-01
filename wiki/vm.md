@@ -64,7 +64,7 @@ Blocks A to H of `docs/HYPOTHESIS_TESTS.md` section 5 (probe v2, nearest-protein
 | Missing | `share_affinity/literature/*.tsv` (ignored by git until 2026-12-31, tracked now, arrives with `git pull`) |
 | Difference VM against repository | `results/v3b_report/v3b_probe.json` differs between the VM copy (in stash) and the tracked file. `v4x_results.json` and `v4_concat_bi_results.json` are identical |
 
-- `openpyxl` is missing in `venv_emb`. Script 87b imports script 51, which imports script 11, which needs it. Stage F fails with an ImportError until `pip install openpyxl` is run (listed in `requirements.txt`, installation needs approval).
+- `openpyxl` was missing in `venv_emb` (script 87b imports 51, which imports 11) and was installed by the owner on 2027-01-01, after which stage F ran.
 
 ## Open points about the VM
 
