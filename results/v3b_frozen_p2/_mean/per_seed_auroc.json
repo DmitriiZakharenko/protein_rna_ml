@@ -1,0 +1,52 @@
+{
+ "rna_std": {
+  "per_seed_auroc": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "mean_of_seeds": 0.5,
+  "sd": 0.0,
+  "auroc_of_mean_score": 0.5
+ },
+ "protein_std": {
+  "per_seed_auroc": [
+   0.5002,
+   0.5009,
+   0.4994
+  ],
+  "mean_of_seeds": 0.5002,
+  "sd": 0.0007,
+  "auroc_of_mean_score": 0.4999
+ },
+ "concat_std": {
+  "per_seed_auroc": [
+   0.5262,
+   0.5517,
+   0.5227
+  ],
+  "mean_of_seeds": 0.5335,
+  "sd": 0.0158,
+  "auroc_of_mean_score": 0.5361
+ },
+ "bilinear_std": {
+  "per_seed_auroc": [
+   0.4974,
+   0.4778,
+   0.5231
+  ],
+  "mean_of_seeds": 0.4995,
+  "sd": 0.0227,
+  "auroc_of_mean_score": 0.4963
+ },
+ "bilinear_xneg": {
+  "per_seed_auroc": [
+   0.5499,
+   0.5255,
+   0.5168
+  ],
+  "mean_of_seeds": 0.5308,
+  "sd": 0.0171,
+  "auroc_of_mean_score": 0.5387
+ }
+}

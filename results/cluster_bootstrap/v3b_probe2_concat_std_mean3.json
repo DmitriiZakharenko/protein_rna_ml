@@ -1,0 +1,146 @@
+{
+ "n_rows": 25100,
+ "n_proteins": 63,
+ "n_clusters": 35,
+ "scorers": {
+  "frozen": {
+   "auroc": 0.5360890462056158,
+   "cluster_ci": [
+    0.5095132040879593,
+    0.5761453116011691
+   ],
+   "protein_ci": [
+    0.5022429074096686,
+    0.57441469923659
+   ],
+   "width_ratio_cluster_over_protein": 0.9232430819093888
+  },
+  "nn1": {
+   "auroc": 0.6509599466675132,
+   "cluster_ci": [
+    0.47121515897163563,
+    0.8150425069558673
+   ],
+   "protein_ci": [
+    0.5031748391611448,
+    0.8056161049007988
+   ],
+   "width_ratio_cluster_over_protein": 1.1368400642794672
+  },
+  "nn3": {
+   "auroc": 0.6290781479659053,
+   "cluster_ci": [
+    0.5091876017991883,
+    0.7504446381466234
+   ],
+   "protein_ci": [
+    0.5215340473963922,
+    0.7593387481956817
+   ],
+   "width_ratio_cluster_over_protein": 1.01451752440781
+  },
+  "prior": {
+   "auroc": 0.5,
+   "cluster_ci": [
+    0.5,
+    0.5
+   ],
+   "protein_ci": [
+    0.5,
+    0.5
+   ],
+   "width_ratio_cluster_over_protein": 0.0
+  }
+ },
+ "pairs": {
+  "frozen_minus_nn1": {
+   "difference": -0.11487090046189741,
+   "cluster_ci": [
+    -0.26683659007948274,
+    0.04940861433503047
+   ],
+   "cluster_p_le_0": 0.904,
+   "protein_ci": [
+    -0.2627880758771838,
+    0.035171854617434654
+   ],
+   "protein_p_le_0": 0.925,
+   "decision": "no difference claimed"
+  },
+  "frozen_minus_nn3": {
+   "difference": -0.09298910176028952,
+   "cluster_ci": [
+    -0.20525593100360168,
+    0.011052971849047789
+   ],
+   "cluster_p_le_0": 0.954,
+   "protein_ci": [
+    -0.21635102358142605,
+    0.01638791987249232
+   ],
+   "protein_p_le_0": 0.951,
+   "decision": "no difference claimed"
+  },
+  "frozen_minus_prior": {
+   "difference": 0.036089046205615816,
+   "cluster_ci": [
+    0.009513204087959302,
+    0.07614531160116905
+   ],
+   "cluster_p_le_0": 0.003,
+   "protein_ci": [
+    0.0022429074096685904,
+    0.07441469923659007
+   ],
+   "protein_p_le_0": 0.017,
+   "decision": "A above B"
+  },
+  "nn1_minus_nn3": {
+   "difference": 0.02188179870160789,
+   "cluster_ci": [
+    -0.041526104886831644,
+    0.07547874144223973
+   ],
+   "cluster_p_le_0": 0.28,
+   "protein_ci": [
+    -0.03200599262829174,
+    0.07659391610177946
+   ],
+   "protein_p_le_0": 0.228,
+   "decision": "no difference claimed"
+  },
+  "nn1_minus_prior": {
+   "difference": 0.15095994666751322,
+   "cluster_ci": [
+    -0.02878484102836437,
+    0.3150425069558674
+   ],
+   "cluster_p_le_0": 0.051,
+   "protein_ci": [
+    0.0031748391611448527,
+    0.30561610490079877
+   ],
+   "protein_p_le_0": 0.024,
+   "decision": "no difference claimed"
+  },
+  "nn3_minus_prior": {
+   "difference": 0.12907814796590533,
+   "cluster_ci": [
+    0.0091876017991883,
+    0.2504446381466234
+   ],
+   "cluster_p_le_0": 0.012,
+   "protein_ci": [
+    0.021534047396392145,
+    0.2593387481956817
+   ],
+   "protein_p_le_0": 0.011,
+   "decision": "A above B"
+  }
+ },
+ "name": "v3b_probe2_concat_std_mean3",
+ "n_boot": 1000,
+ "seed": 42,
+ "scores": "results/v3b_frozen_p2/_mean/concat_std_mean_scores.tsv.gz",
+ "map": "results/v3b/protein_split_map.tsv"
+}

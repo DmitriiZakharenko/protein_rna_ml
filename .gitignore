@@ -132,3 +132,7 @@ results/embedding_similarity/mmseqs_pairs.tsv
 share_affinity/*/
 !share_affinity/literature/
 *.zip
+
+# Frozen-head runs on probe v2: weights and standard-test scores stay on the VM and in the local copy
+results/v3b_frozen_p2/*/head.pt
+results/v3b_frozen_p2/*/scores_test_standard.tsv.gz
