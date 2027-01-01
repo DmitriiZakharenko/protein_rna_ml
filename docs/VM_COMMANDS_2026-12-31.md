@@ -84,6 +84,10 @@ sleep 20; tail -n 8 results/hypothesis_vm/I.log
 ```
 It embeds the 173 proteins (ESM-2) and 99,129 RNAs (RNA-FM, about 5 minutes), then trains 24 heads (genomic and cross-protein negatives, heads rna, concat, bilinear with ordinary labels and bilinear with cross-protein negatives, 3 seeds). Proteins longer than 1,022 residues are cut by script 66. The xneg sampler draws partner proteins from all training proteins (one data source), so the cell line is not matched there. Results go to `results/eclip_invivo_frozen/`.
 
+## Watching several stages at once
+
+`bash scripts/run_hypothesis_vm.sh status` (read-only) prints the running processes, the GPU, the number of finished runs per stage against the expected number, the last two lines of the log of each stage, and logs that contain `FAILED` or a traceback. Stages that use the GPU should run one after another. Repeat with `watch -n 60 'bash scripts/run_hypothesis_vm.sh status'` (Ctrl-C ends it).
+
 ## Step 8, local: bring the results back
 
 ```bash

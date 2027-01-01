@@ -12,3 +12,4 @@ Newest entries at the bottom. One line per change, with the date.
 - 2027-01-01: Full script 69 tables copied from the VM into `results/v3b_report/` (replace the partial local run), interval check of NEXT_STEPS closed. Frozen-head runs of stage C not yet on the local machine.
 - 2027-01-01: Stage C results (15 frozen-head runs on probe v2) copied from the VM and analysed with the cluster bootstrap. Frozen heads 0.50 to 0.54 on probe v2, nn1 0.651. Record in EXPERIMENT_LOG.md and results-index.
 - 2027-01-01: Coverage table of in vitro and in vivo tests added (`docs/HYPOTHESIS_TESTS.md` 2c). Stage I (frozen heads on the eCLIP track) and script 121 written, not run.
+- 2027-01-01: `status` command added to `scripts/run_hypothesis_vm.sh` (progress of all stages, read-only).

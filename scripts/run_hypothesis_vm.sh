@@ -135,8 +135,28 @@ stage_I() {  # in vivo frozen heads: embeds the eCLIP track and trains heads on 
   done
 }
 
+status() {  # read-only progress of all stages
+  echo "--- $(date '+%F %T')"
+  echo "--- processes"; pgrep -fa "run_hypothesis_vm|67_frozen|66_embed|112_embedding|116_affinity" | cut -c1-110 || true
+  echo "--- GPU"; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader 2>&1 | head -1
+  n() { ls $1 2>/dev/null | wc -l; }
+  echo "--- progress (done / expected)"
+  echo "A  probe v2 built:            $(n data/benchmarks/v3b_cross_neg_v2/cross_neg_probe/build_summary.json) / 1"
+  echo "C  frozen heads probe v2:     $(n 'results/v3b_frozen_p2/*/results.json') / 15"
+  echo "D  ablation embeddings:       $(n 'data/embeddings_v3b_*/rna_rnafm.npz') rna and $(n 'data/embeddings_v3b_*/prot_esm2.npz') protein folders"
+  echo "D  ablation heads:            $(n 'results/v3b_ablation/*/results.json') / 12"
+  echo "E  embedding displacement:    $(n results/embedding_perturbation/summary.json) / 1"
+  echo "F  affinity ranking:          $(n 'results/affinity_rank_check/v*_s42.json') / 2"
+  echo "I  eCLIP embeddings:          $(n 'data/embeddings_eclip_invivo/*.npz') / 2"
+  echo "I  eCLIP heads:               $(n 'results/eclip_invivo_frozen/*/results.json') / 24"
+  echo "--- last lines of the newest log of each stage"
+  for s in A C D E F H I; do f=results/hypothesis_vm/$s.log; [ -e $f ] && { echo "[$s] $(stat -c '%y' $f | cut -c1-16)"; tail -n 2 $f | cut -c1-140; }; done
+  echo "--- failures"; grep -l "FAILED\|Traceback" results/hypothesis_vm/*.log 2>/dev/null | head || true
+}
+
 case "${1:-}" in
   check) check ;;
+  status) status ;;
   A) stage_A 2>&1 | tee -a $OUT/A.log ;;
   C) stage_C 2>&1 | tee -a $OUT/C.log ;;
   D) stage_D 2>&1 | tee -a $OUT/D.log ;;
@@ -144,5 +164,5 @@ case "${1:-}" in
   F) stage_F 2>&1 | tee -a $OUT/F.log ;;
   H) stage_H 2>&1 | tee -a $OUT/H.log ;;
   I) stage_I 2>&1 | tee -a $OUT/I.log ;;
-  *) echo "usage: $0 check|A|C|D|E|F|H|I"; exit 2 ;;
+  *) echo "usage: $0 check|status|A|C|D|E|F|H|I"; exit 2 ;;
 esac
