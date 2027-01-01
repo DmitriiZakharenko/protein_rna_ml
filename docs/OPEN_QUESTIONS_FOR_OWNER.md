@@ -1,5 +1,7 @@
 # Open questions for the project owner
 
+Answers given in chat on 2027-01-01: A4 yes (probe v2 is the headline benchmark, done in README), A1 per-protein CNN (H2) and V2 and V4 on probe v2 and H6 design ("nothing new yet" was also ticked, taken as no constraint), C1 to C5 not to be touched yet, B1 the owner asks for the thesis eCLIP table personally. Unanswered items below stay open.
+
 Date: 2026-12-31. How to answer: mark an option with `[x]` and, where useful, write in the line `Answer:`. Anything left empty is treated as "not decided" and nothing is changed for it. After editing, the file can be handed back with "read the answers", and the answers are applied and moved to `wiki/decisions.md`. A recommendation is given where one exists, it is not applied without your mark.
 
 ## A. Tests and models

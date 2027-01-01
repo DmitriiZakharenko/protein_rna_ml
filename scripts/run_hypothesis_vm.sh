@@ -150,8 +150,9 @@ status() {  # read-only progress of all stages
   echo "I  eCLIP embeddings:          $(n 'data/embeddings_eclip_invivo/*.npz') / 2"
   echo "I  eCLIP heads:               $(n 'results/eclip_invivo_frozen/*/results.json') / 24"
   echo "J  eCLIP ablation heads:      $(n 'results/eclip_invivo_ablation/*/results.json') / 12"
+  echo "K  V2 and V4 on probe v2:     $(n results/v3b_probe2_models/DONE) / 1"
   echo "--- last lines of the newest log of each stage"
-  for s in A C D E F H I J; do f=results/hypothesis_vm/$s.log; [ -e $f ] && { echo "[$s] $(stat -c '%y' $f | cut -c1-16)"; tail -n 2 $f | cut -c1-140; }; done
+  for s in A C D E F H I J K; do f=results/hypothesis_vm/$s.log; [ -e $f ] && { echo "[$s] $(stat -c '%y' $f | cut -c1-16)"; tail -n 2 $f | cut -c1-140; }; done
   echo "--- failures"; grep -l "FAILED\|Traceback" results/hypothesis_vm/*.log 2>/dev/null | head || true
 }
 
@@ -170,6 +171,19 @@ stage_J() {  # ablation of the foundation-model embeddings on the in vivo track 
   done; done
 }
 
+stage_K() {  # V2 and V4 checkpoints on probe v2 (script 51)
+  stage K
+  B=data/benchmarks/v3b_cross_neg_v2
+  need $B/cross_neg_probe/test.tsv $B/cross_neg_probe/train.tsv models/saved/v2_v3b_seed42/best_model.pt models/saved/v4_v3b_seed42/best_model.pt || return 1
+  M=""
+  for spec in "v2_s42,v2,models/saved/v2_v3b_seed42" "v2_s0,v2,models/saved/v2_v3b_seed0" "v4_s42,v4,models/saved/v4_v3b_seed42" "v4x_s42,v4,models/saved/v4x_v3b_seed42"; do
+    IFS=, read n k d <<< "$spec"
+    [ -e $d/best_model.pt ] && M="$M --model $n,type=$k,path=$d/best_model.pt,rna_max=60,prot_max=700" || echo "skip (no checkpoint): $d"
+  done
+  once results/v3b_probe2_models/DONE "$PYTHON" scripts/51_eclip_eval_suite.py --bench_dir $B --splits cross_neg_probe --max_train_rows 200000 --n_boot 200 $M --out_dir results/v3b_probe2_models > $OUT/K_51.log 2>&1 && touch results/v3b_probe2_models/DONE
+  ls results/v3b_probe2_models | head
+}
+
 case "${1:-}" in
   check) check ;;
   status) status ;;
@@ -181,5 +195,6 @@ case "${1:-}" in
   H) stage_H 2>&1 | tee -a $OUT/H.log ;;
   I) stage_I 2>&1 | tee -a $OUT/I.log ;;
   J) stage_J 2>&1 | tee -a $OUT/J.log ;;
-  *) echo "usage: $0 check|status|A|C|D|E|F|H|I|J"; exit 2 ;;
+  K) stage_K 2>&1 | tee -a $OUT/K.log ;;
+  *) echo "usage: $0 check|status|A|C|D|E|F|H|I|J|K"; exit 2 ;;
 esac

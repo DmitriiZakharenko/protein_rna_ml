@@ -208,7 +208,7 @@ The upstream data-processing repositories `htr_selex_analysis`, `htr_selex_prjeb
 - Primary metric AUPRC under a class ratio of about 1:2, AUROC reported for comparability.
 - CNN with global max pooling: independent of RNA length (RBNS 20 nt, HTR-SELEX 40 nt).
 - Frozen ESM-2 representations: below one-hot V2 on `generalized_v2` (V3, V3b, V3c), and 0.531-0.559 probe AUROC on v3b against 0.627 for the nearest-protein baseline.
-- Claims about new proteins use the v3b split and the cross-protein-negative probe. The v3a test set contains proteins with close training homologs.
+- Claims about new proteins use the v3b split and the paired probe v2 (`scripts/110`, shortcut gate passed) with cluster-bootstrap intervals (`scripts/111`) and strata by the anchor protein (`scripts/114`). The old probe of `scripts/53` carries a protein-rate shortcut (AUROC 0.59) and a length-match shortcut (0.68 in `selex_rbns`) and is kept for comparison. On probe v2: nearest-protein 0.651, frozen ESM-2 and RNA-FM heads 0.50 to 0.54, RNA prior 0.500 (`wiki/results-index.md`). The in vivo counterpart is the eCLIP track of `scripts/118`. The v3a test set contains proteins with close training homologs.
 - RNAcompete in v3a training: Eukarya and RBPZoo full panels and ucRBP 23, so full-panel `rnacompete_all` evaluation of v3a or V4 checkpoints is not zero-shot.
 - Cross-protocol matching: representative native name per protocol, exact equality, constructs are not pooled (`scripts/33-34`).
 
