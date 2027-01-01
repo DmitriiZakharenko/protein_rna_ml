@@ -18,3 +18,4 @@ Newest entries at the bottom. One line per change, with the date.
 - 2027-01-01: Stage I (24 frozen heads on the eCLIP track) and stage F (affinity ranking) analysed. Frozen heads 0.55 to 0.585 on the eCLIP probe against 0.500 for the RNA prior. Affinity ranking not supported. Stage J (ablation on eCLIP) added to the runner.
 - 2027-01-01: Stage J (12 ablation runs on the eCLIP track) analysed: RNA 1-3-mers match RNA-FM, ESM-2 beats random protein vectors by 0.095 but not composition.
 - 2027-01-01: Owner answers recorded (probe v2 headline in README, next code H2 per-protein CNN, V2 and V4 on probe v2, H6 design). Script 122 (H2) written and started locally, stage K (V2 and V4 on probe v2) added to the runner, H6 design review added to `docs/HYPOTHESIS_TESTS.md` 4.6.
+- 2027-01-01: H2 run locally (173 per-protein CNNs): mean 0.761 against single MLP 0.742, paired difference +0.019 (+0.006 to +0.031), not shown equal. Recorded in EXPERIMENT_LOG.md.

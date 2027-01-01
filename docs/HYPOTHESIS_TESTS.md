@@ -77,7 +77,8 @@ Reference from the thesis (RPIembeddor, 173 proteins, 1,472,694 pairs of 151 nt,
 | Caps and number of eCLIP datasets (H1), cell-line label (H8) | Not applicable | Open (stage I gives the base run) |
 | RNAInterAct (H4) | Shortcut baselines done (`scripts/119`) | Transfer open (needs stage I and a RNAInterAct conversion) |
 | Confidence (A1), ranking interpretation (A3) | Open | Open |
-| Per-protein CNN (H2), fine-tuning (H6), variant ranking (A4) | Open, code not written, owner decision pending (`docs/OPEN_QUESTIONS_FOR_OWNER.md` A1) | Open |
+| Per-protein CNN (H2) | Not applicable (no per-protein models in v3b) | Done (`scripts/122`, per-protein CNN 0.761 against single MLP 0.742, not shown equal) |
+| Fine-tuning (H6), variant ranking (A4) | Design written for H6 (4.6), code after approval. A4 open | Open |
 
 ## 3. Results obtained so far (verified, local)
 

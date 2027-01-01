@@ -1,0 +1,19 @@
+{
+ "n_proteins": 173,
+ "per_protein_cnn_mean": 0.7607202507809045,
+ "single_mlp_mean": 0.7421355689645248,
+ "rna_only_single_mean": 0.5001319626867916,
+ "per_protein_cnn_median": 0.7720272324674465,
+ "single_mlp_median": 0.7431629013079667,
+ "rna_only_single_median": 0.509515570934256,
+ "paired_diff_cnn_minus_single_mean": 0.018584681816379595,
+ "paired_diff_ci": [
+  0.005583942193047377,
+  0.03127733289965243
+ ],
+ "spearman_cnn_auroc_vs_train_rows": 0.22067373810163768,
+ "pooled_single_mlp": 0.7681916357144816,
+ "pooled_rna_only": 0.5028291268057344,
+ "decision": "per-protein models better or not shown equal",
+ "device": "cpu"
+}

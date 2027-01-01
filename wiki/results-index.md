@@ -25,6 +25,7 @@ Each line gives the number, what it measures, and the file it comes from. Status
 | In vivo (eCLIP) frozen heads, paired probe, 3 seeds: bilinear xneg 0.585 (cluster 0.519-0.654), concat cross-protein training 0.577, RNA head 0.500. Minus RNA prior +0.085 (xneg). Strongest at 30-50% identity (0.702) | `results/eclip_invivo_frozen/_mean/summary.json`, `results/cluster_bootstrap/eclip_invivo_probe_*_mean3.json` |
 | Affinity ranking, literature Kd, 6 groups: V2 z 0.510 (p 0.002), V4 z 0.279 (p 0.054), best control 0.217. Not supported by the preset rule | `results/affinity_rank_check/v2_s42.json`, `v4_s42.json` |
 | Ablation in vivo (eCLIP probe, bilinear xneg, 3 seeds): RNA 1-3-mers 0.574, random RNA 0.502, protein composition 0.528, random protein 0.490, full model 0.585. ESM-2 above random vectors (+0.095), not above composition | `results/eclip_invivo_ablation/_mean/per_seed_auroc.json`, `results/cluster_bootstrap/eclip_invivo_ablation_*_mean3.json` |
+| Per-protein CNNs (173, RNA-disjoint eCLIP, cross-protein negatives): mean 0.761, single composition MLP 0.742, paired difference +0.019 (+0.006 to +0.031), RNA-only 0.500. Thesis reports 0.873 on a 15 times larger table | `results/per_protein_cnn/summary.json` |
 | Strata by the protein of each row are not RNA-neutral (prior 0.235 and 0.632). Strata by anchor protein keep the prior at 0.500 | `results/probe_v2/v3b_nn_anchor_strata.json` |
 
 ## In vivo (eCLIP only, 2026-12-30)
