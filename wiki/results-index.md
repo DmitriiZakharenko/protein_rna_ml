@@ -10,6 +10,7 @@ Each line gives the number, what it measures, and the file it comes from. Status
 | v3b (cluster split): 3% of test proteins at >= 50% identity by best local hit, but 86% have a hit at >= 30% with low coverage | `results/homology_audit/v3b_test_summary.json` |
 | Nearest-protein baseline on the old v3b probe 0.627 (protein bootstrap [0.57, 0.68], cluster interval 0.532 to 0.711 without pairing) | `results/knn_baseline/v3b_summary.json`, `results/cluster_bootstrap/v3b_probe_nn1_vs_prior.json` |
 | Frozen ESM-2 and RNA-FM bilinear head on v3b probe 0.531 +- 0.027 (ordinary labels), 0.559 +- 0.010 (cross-protein negatives), 3 seeds. Score files are on the VM | `README.md`, `EXPERIMENT_LOG.md` |
+| Full comparison on the old v3b probe, seed 42: nn1 0.627 [0.566, 0.689], V2 0.527, V4 0.559, bilinear xneg 0.570 [0.522, 0.622], stack 0.630. Standard test: nn1 0.676, frozen RNA head 0.652 | `results/v3b_report/v3b_probe.json`, `v3b_standard.json` |
 
 ## Probe shortcuts (2026-12-30)
 
