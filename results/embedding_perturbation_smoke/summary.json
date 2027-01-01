@@ -1,0 +1,97 @@
+{
+ "n_proteins": 4,
+ "layers": {
+  "0": {
+   "median_delta": -6.748288869857786e-05,
+   "ci": [
+    -0.0001548290252685547,
+    0.00010426938533782961
+   ],
+   "share_positive": 0.25,
+   "wilcoxon_p": 0.625,
+   "holm_p": 1.0,
+   "median_ratio_domain_over_outside": 0.8759066265722357,
+   "shuffled_minus_outside_median": 1.3002753257751497e-05,
+   "shuffled_ci": [
+    -6.318688392639162e-05,
+    7.61032104492187e-05
+   ]
+  },
+  "10": {
+   "median_delta": 6.37024641036988e-06,
+   "ci": [
+    -1.4933943748474105e-05,
+    1.2803077697753917e-05
+   ],
+   "share_positive": 0.75,
+   "wilcoxon_p": 0.875,
+   "holm_p": 1.0,
+   "median_ratio_domain_over_outside": 1.0546425156325556,
+   "shuffled_minus_outside_median": 2.0332634449005134e-05,
+   "shuffled_ci": [
+    -1.963973045349121e-05,
+    4.3511390686035156e-05
+   ],
+   "delta_minus_layer0_ci": [
+    -9.14663076400757e-05,
+    0.0001549094915390015
+   ]
+  },
+  "21": {
+   "median_delta": -3.191381692886352e-05,
+   "ci": [
+    -8.61257314682007e-05,
+    -5.555152893066409e-06
+   ],
+   "share_positive": 0.0,
+   "wilcoxon_p": 0.125,
+   "holm_p": 0.5,
+   "median_ratio_domain_over_outside": 0.6320338037285531,
+   "shuffled_minus_outside_median": 1.2858211994171144e-05,
+   "shuffled_ci": [
+    -1.69515609741211e-05,
+    4.097223281860352e-05
+   ],
+   "delta_minus_layer0_ci": [
+    -0.00010982453823089602,
+    6.870329380035401e-05
+   ]
+  },
+  "33": {
+   "median_delta": 0.0002295449376106262,
+   "ci": [
+    -0.000204247236251831,
+    0.0005760043859481812
+   ],
+   "share_positive": 0.75,
+   "wilcoxon_p": 0.375,
+   "holm_p": 1.0,
+   "median_ratio_domain_over_outside": 1.5612552620194982,
+   "shuffled_minus_outside_median": -1.5032291412353559e-05,
+   "shuffled_ci": [
+    -0.00012837350368499756,
+    3.2123923301696767e-05
+   ],
+   "delta_minus_layer0_ci": [
+    -4.941821098327628e-05,
+    0.00047173500061035154
+   ]
+  }
+ },
+ "decision": "not supported",
+ "params": {
+  "cmd": "run",
+  "domains": "results/esm_layer_profile/domains.tsv",
+  "out_dir": "results/embedding_perturbation_smoke",
+  "n_mut": 20,
+  "k": 3,
+  "layers": [
+   0,
+   10,
+   21,
+   33
+  ],
+  "n_prot": 5,
+  "seed": 42
+ }
+}

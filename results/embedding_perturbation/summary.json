@@ -1,0 +1,97 @@
+{
+ "n_proteins": 169,
+ "layers": {
+  "0": {
+   "median_delta": -5.0872564315796115e-06,
+   "ci": [
+    -1.395344734191894e-05,
+    3.2186508178710938e-06
+   ],
+   "share_positive": 0.46745562130177515,
+   "wilcoxon_p": 0.2547560425951937,
+   "holm_p": 0.2547560425951937,
+   "median_ratio_domain_over_outside": 0.9908476214079543,
+   "shuffled_minus_outside_median": 4.3034553527832465e-06,
+   "shuffled_ci": [
+    -2.2888183593749783e-06,
+    1.3965368270874088e-05
+   ]
+  },
+  "10": {
+   "median_delta": 2.4056434631347664e-05,
+   "ci": [
+    1.6108155250549316e-05,
+    3.189444541931153e-05
+   ],
+   "share_positive": 0.8047337278106509,
+   "wilcoxon_p": 5.504084842049835e-18,
+   "holm_p": 2.201633936819934e-17,
+   "median_ratio_domain_over_outside": 1.298728975974733,
+   "shuffled_minus_outside_median": 3.406405448913573e-06,
+   "shuffled_ci": [
+    -1.9967555999755995e-07,
+    5.757808685302736e-06
+   ],
+   "delta_minus_layer0_ci": [
+    1.850426197052001e-05,
+    4.1914805769920336e-05
+   ]
+  },
+  "21": {
+   "median_delta": -2.0200014114379888e-05,
+   "ci": [
+    -2.4420022964477542e-05,
+    -1.46031379699707e-05
+   ],
+   "share_positive": 0.24260355029585798,
+   "wilcoxon_p": 3.320318262095764e-10,
+   "holm_p": 9.960954786287292e-10,
+   "median_ratio_domain_over_outside": 0.6971334785930557,
+   "shuffled_minus_outside_median": 4.291534423828125e-06,
+   "shuffled_ci": [
+    1.025199890136708e-06,
+    6.3925981521606445e-06
+   ],
+   "delta_minus_layer0_ci": [
+    -2.3931488394737245e-05,
+    -5.018636584281921e-06
+   ]
+  },
+  "33": {
+   "median_delta": 1.169443130493163e-05,
+   "ci": [
+    2.148747444152843e-06,
+    4.0411949157714844e-05
+   ],
+   "share_positive": 0.5798816568047337,
+   "wilcoxon_p": 0.0002714780539920905,
+   "holm_p": 0.000542956107984181,
+   "median_ratio_domain_over_outside": 1.051846994535519,
+   "shuffled_minus_outside_median": -4.759430885314936e-06,
+   "shuffled_ci": [
+    -1.0311603546142578e-05,
+    5.203485488891585e-06
+   ],
+   "delta_minus_layer0_ci": [
+    4.1375309228896725e-06,
+    4.869528114795683e-05
+   ]
+  }
+ },
+ "decision": "not supported",
+ "params": {
+  "cmd": "run",
+  "domains": "results/esm_layer_profile/domains.tsv",
+  "out_dir": "results/embedding_perturbation",
+  "n_mut": 20,
+  "k": 3,
+  "layers": [
+   0,
+   10,
+   21,
+   33
+  ],
+  "n_prot": 0,
+  "seed": 42
+ }
+}
